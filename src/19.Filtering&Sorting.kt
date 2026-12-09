@@ -288,3 +288,8 @@ data class Address(val street: String, val postcode: String)
 
 data class Customer(val name: String, val age: Int
 )
+
+/* map vs flatMap */
+val sentences = listOf("Hello Kotlin","Learning is fun"
+sentences.map {it.split(" ")} 	// [[Hello, Kotlin], [Learning, is, fun]}
+sentences.flatMap { it.split(" ")}	// [Hello, Kotlin, Learning, is, fun]
