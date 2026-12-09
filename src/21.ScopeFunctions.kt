@@ -15,6 +15,8 @@
 //		-	run : use this to perform work
 //		-	with : same as run but write with(object)
 
+// Chaining
+//	Apply to build object -> Also to Log/print -> Let to transform -> Run/With to get final result
 **************************************************************************
 
 Scope Functions :	functions which define to the scope of the calling object.
