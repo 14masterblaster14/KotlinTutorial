@@ -6,6 +6,15 @@
 //
 // Refer let_run_also_apply_with.png
 
+// When you want to deal with object and want original object back?
+//		- 	apply : to configure object
+//		-	also  : to do something extra with it
+
+// When you want to calculate result and want to return the result?
+//		-	let : use it often with ?.
+//		-	run : use this to perform work
+//		-	with : same as run but write with(object)
+
 **************************************************************************
 
 Scope Functions :	functions which define to the scope of the calling object.
@@ -152,21 +161,6 @@ Scope Functions :	functions which define to the scope of the calling object.
 								}
 								
 							println("name:${emp.firstName} age:${emp.age}" )
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 ****************************************************************************
