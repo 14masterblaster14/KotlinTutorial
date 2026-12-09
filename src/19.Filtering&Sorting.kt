@@ -9,7 +9,10 @@
 *                 "find"    - Return the first elements that satisfy the predicate/condition?
 *
 *   Fold        : It takes an initial value and uses it as the accumulated value on the first step.
+*				  i.e. It adds the passed argument value to the sum of all elements of list.
+*				  
 *   Reduce      : The first step of reduce() uses the first and the second elements as operation arguments on the first step.
+*				  i.e. It just add all elements of list.
 *
 *   "flatmap"   : Filter elements from collection of collection
 *
