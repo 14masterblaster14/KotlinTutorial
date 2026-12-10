@@ -19,6 +19,12 @@ class Y: ABC() {
   class Z: ABC()   // This will cause an error. Sealed class is not visible here
   
 }
+
+* Sealed class has possibility of different type of data like 
+*    - Loading has no data
+*    - Success has an Account
+*    - Error contains a message
+*    So use it for UI State, API Result, Navigation Destination with arguments etc.
 */
 
 
