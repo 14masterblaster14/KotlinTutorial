@@ -13,6 +13,11 @@
       Methods –
             values: This method returns a list of all the constants defined within the enum class.
             valueOf: This methods returns the enum constant defined in enum, matching the input string. If the constant, is not present in the enum, then an IllegalArgumentException is thrown.
+
+*   Enum has fixed set of named values 
+*   So use it when you nedd fixed list of choices
+*   Enum can also have properties. but all entries follow the same structure i.e. properties
+*   So used it for Days , Directions, Status etc.            
 */
 
 fun main(args: Array<String>) {
