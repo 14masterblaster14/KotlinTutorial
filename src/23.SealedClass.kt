@@ -33,10 +33,12 @@ fun main(args: Array<String>) {
     var circle = Shape.Circle(4.5f)
     var square = Shape.Square(4)
     var rectangle = Shape.Rectangle(4, 5)
+    var dot = Shape.Dot()
 
     eval(circle)        //  Circle area is 63.585
     eval(square)        //  Square area is 16
     eval(rectangle)     //  Rectagle area is 20
+    eval(dot)           //  This is Simple Dot 
 
     var operation = Add(3, 4)
     var result = execute(operation)
@@ -78,6 +80,7 @@ sealed class Shape {
     class Circle(var radius: Float) : Shape()
     class Square(var length: Int) : Shape()
     class Rectangle(var length: Int, var breadth: Int) : Shape()
+    data object Dot : Shape()
 }
 
 fun eval(e: Shape) =
@@ -85,6 +88,7 @@ fun eval(e: Shape) =
             is Shape.Circle -> println("Circle area is ${3.14 * e.radius * e.radius}")
             is Shape.Square -> println("Square area is ${e.length * e.length}")
             is Shape.Rectangle -> println("Rectagle area is ${e.length * e.breadth}")
+            is Shape.Dot -> println("This is Simple Dot")
         }
 
 sealed class Post {
