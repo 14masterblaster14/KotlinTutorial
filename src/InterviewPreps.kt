@@ -521,9 +521,14 @@ Lazy-Loading feature is available in Kotlin.							This feature is not available
 					
 					<manifest package="com.example"...>
 					
-					<activity 
-						android:taskAffinity="" 
+					<activity_A 
+						android:taskAffinity="" 			// Default/ No/ Same Affinity
 						..	/>
+						
+					<activity_B
+						android:launchMode = "singleTask" 
+						android:taskAffinity="com.some.new.affinity" 	// Different Affinity
+						..	/>	
 				
 		b) Activity Launch Modes in Manifest / Intent Flags :
 		
