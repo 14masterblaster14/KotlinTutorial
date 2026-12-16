@@ -552,8 +552,9 @@ Lazy-Loading feature is available in Kotlin.							This feature is not available
 						Your current activity has to have a “taskAffinity” value defined other than the default package name. 
 						Or else, even though you have tagged it as “singleTask” it will still open it in the same damn Task.
 						One last important point to note is: You CAN still have other Activities coming on top of this Activity, even in the newly created Task.
-						e.g. Activity sequence :	A → B → C 					=>	Task1 =>	(Bottom) A → B → C (Top)	
-													D (Same Affinity)			=>	Task1 =>	(Bottom) A → B → C → D (Top)
+						e.g. Activity sequence :	A → B → C 						=>	Task1 =>	(Bottom) A → B → C (Top)	
+													D (Same/ No/ Default Affinity)	=>	Task1 =>	(Bottom) A → B → C → D (Top)
+													B (Same/ No/ Default Affinity)	=>	Task1 =>	(Bottom) A → B (Top)
 													E (Different X Affinity)	=>	Task2 =>	E (Top)
 													F (Different Y Affinity)	=>	Task3 =>	F (Top)
 													G (Different Y Affinity)	=>	Task3 =>	(Bottom) F → G (Top)
