@@ -593,7 +593,9 @@ Lazy-Loading feature is available in Kotlin.							This feature is not available
 						This is exactly same as “singleTask” with one teeny-tiny difference. 
 						That is:You CANNOT have other Activities coming on top of this Activity. This Activity is a lone warrior in the Tasks playground.
 						Any activities started by this one open in a separate task.
-						e.g. Activity sequence :	A → B → C 						=>	Task1 =>	(Bottom) A → B → C (Top)
+						e.g. 
+						Case1:  where A is Main Launcher, B is Single 
+								Activity sequence :	A → B → C 						=>	Task1 =>	(Bottom) A → B → C (Top)
 													D (Different X Affinity)		=>	Task2 =>	D (Top)
 													E (Different X Affinity)		=>	Task2 =>	E (Top)
 													F (Same Affinity as of A/B/C)	=>	Task1 =>	F (Top)
