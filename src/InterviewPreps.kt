@@ -518,6 +518,8 @@ Lazy-Loading feature is available in Kotlin.							This feature is not available
 		a) Task Affinity (Manifest Activity):	
 					Activities have affinity towards default package, that is the reason all the Activities in one App falls under one task, by default.
 					By default, every activity has same affinity as your package attribute value of mainfest tag.
+					In case we have a different Affinity then every next activity follows the root activity affinity i.e. by default it follows affinity of the activity from which it is getting triggered.
+					So Task Affinity comes into the picture for Single Task , Single Instance
 					
 					<manifest package="com.example"...>
 					
