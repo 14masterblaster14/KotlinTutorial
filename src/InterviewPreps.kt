@@ -583,11 +583,11 @@ Lazy-Loading feature is available in Kotlin.							This feature is not available
 										E (Affinity No/Default)	=>	Task2 =>	(Bottom) B -> D -> E (Top) 		// if you launch E with no affinity from F then it will follow parents i.e. B affinity
 										
 										// Now, we have final tasks as follow 
-												Task2 =>	(Bottom) B -> D -> E (Top)
-												Task3 =>	(Bottom) C -> D -> E (Top)
+												Task2 =>	(Bottom) B -> D -> E (Top) 	// Foreground Activity
+												Task3 =>	(Bottom) C -> D -> E (Top)	// Background Activity
 												And we want trigger C from Task2 E where both has the different affinities i.e Task2 E having parent affinity i.e. B and C has it's own affinity then the result will be :
-												Task2 =>	(Bottom) B -> D -> E (Top)
-												Task3 =>	(Bottom) C (Top)
+												Task3 =>	(Bottom) C (Top)			// Foreground Activity
+												Task2 =>	(Bottom) B -> D -> E (Top)	// Background Activity
 						
 					- singleINstance
 						This is exactly same as “singleTask” with one teeny-tiny difference. 
