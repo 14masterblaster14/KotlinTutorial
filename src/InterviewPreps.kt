@@ -559,12 +559,35 @@ Lazy-Loading feature is available in Kotlin.							This feature is not available
 						Your current activity has to have a “taskAffinity” value defined other than the default package name. 
 						Or else, even though you have tagged it as “singleTask” it will still open it in the same damn Task.
 						One last important point to note is: You CAN still have other Activities coming on top of this Activity, even in the newly created Task.
-						e.g. Activity sequence :	A → B → C 						=>	Task1 =>	(Bottom) A → B → C (Top)	
-													D (Same/ No/ Default Affinity)	=>	Task1 =>	(Bottom) A → B → C → D (Top)
-													B (Same/ No/ Default Affinity)	=>	Task1 =>	(Bottom) A → B (Top)
-													E (Different X Affinity)	=>	Task2 =>	E (Top)
-													F (Different Y Affinity)	=>	Task3 =>	F (Top)
-													G (Different Y Affinity)	=>	Task3 =>	(Bottom) F → G (Top)
+						e.g. 
+							Case1 : Activity sequence (Same/ No/ Default Affinity):	
+										A → B → C 	=>	Task1 =>	(Bottom) A → B → C (Top)	
+										D 			=>	Task1 =>	(Bottom) A → B → C → D (Top)
+										B 			=>	Task1 =>	(Bottom) A → B (Top)
+										
+							Case2 : Activity sequence (Different Affinity):	
+										A (Affinity X)			=>	Task1 =>	 A
+										B (Affinity Y)			=>	Task2 =>	 B
+										C (Affinity Z)			=>	Task3 =>	 C 
+										
+										// Now, here C is in foreground and A,B are in background and you are launching next activity from C :
+										D (Affinity No/Default)	=>	Task3 =>	(Bottom) C -> D (Top) 			// if you launch D with no affinity from C then it will follow C affinity
+										E (Affinity No/Default)	=>	Task3 =>	(Bottom) C -> D -> E (Top) 		// if you launch E with no affinity from D then it will follow parents i.e. C affinity
+										F (Affinity No/Default)	=>	Task3 =>	(Bottom) C -> D -> E -> F(Top) 	// if you launch F with no affinity from E then it will follow parents i.e. C affinity
+										E (Affinity No/Default)	=>	Task3 =>	(Bottom) C -> D -> E (Top) 		// if you launch E with no affinity from F then it will follow parents i.e. C affinity
+										
+										// Now, lets make B in forground 
+										D (Affinity No/Default)	=>	Task2 =>	(Bottom) B -> D (Top) 			// if you launch D with no affinity from B then it will follow B affinity
+										E (Affinity No/Default)	=>	Task2 =>	(Bottom) B -> D -> E (Top) 		// if you launch E with no affinity from D then it will follow parents i.e. B affinity
+										F (Affinity No/Default)	=>	Task2 =>	(Bottom) B -> D -> E -> F(Top) 	// if you launch F with no affinity from E then it will follow parents i.e. B affinity
+										E (Affinity No/Default)	=>	Task2 =>	(Bottom) B -> D -> E (Top) 		// if you launch E with no affinity from F then it will follow parents i.e. B affinity
+										
+										// Now, we have final tasks as follow 
+												Task2 =>	(Bottom) B -> D -> E (Top)
+												Task3 =>	(Bottom) C -> D -> E (Top)
+												And we want trigger C from Task2 E where both has the different affinities i.e Task2 E having parent affinity i.e. B and C has it's own affinity then the result will be :
+												Task2 =>	(Bottom) B -> D -> E (Top)
+												Task3 =>	(Bottom) C (Top)
 						
 					- singleINstance
 						This is exactly same as “singleTask” with one teeny-tiny difference. 
