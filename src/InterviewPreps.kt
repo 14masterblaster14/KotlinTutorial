@@ -11,7 +11,14 @@ SOLID PINCIPLES: <Refer : https://medium.com/android-news/android-development-th
 ===============
 		- 	Single Responsibility 	: One class should have only one responsibility. If two reasons to change then split it into two classes.
 										e.g. 
-										adapter of Recyclerview should be responsible for taking the data from the data set and adapts it to a view.
+										1) When we implement MVVM Clean architecture :
+											Activity/Composable - Render UI and forward user actions
+											ViewModel 			- Manage Screen state and presentation behaviour
+											Usecase				- Represent an application operation or business rule 
+											Repository			- Provide access to data 
+											Data source			- Communicate with a particular API or Database
+											
+										2) adapter of Recyclerview should be responsible for taking the data from the data set and adapts it to a view.
 										If adapter’s onBindViewHolder method is not only mapping object to the view, but if is also performing data formatting as well. 
 										Then this violates the Single Responsibility Principle. 
 										The adapter should only be responsible for adapting an order object to its view representation. 
