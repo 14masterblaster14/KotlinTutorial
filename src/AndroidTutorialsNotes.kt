@@ -154,6 +154,13 @@ Refer: AndroidSoftwareStack.png
 		|---> job_4 (coroutine_3)
 		|       :
 		|---> job_n (coroutine_n)
+
+		e.g. 
+			  val job = viewModelScope.launch {
+			  				delay(10,000)
+							println("Completed")
+							}
+			job.cancel()				
 		
 		Coroutine works in scope i.e. we need to group the coroutines so that we can handle them in a better way and avoid leaks.
 		
