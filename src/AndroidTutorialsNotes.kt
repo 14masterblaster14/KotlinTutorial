@@ -219,7 +219,21 @@ Refer: AndroidSoftwareStack.png
 		The Deferred interface defines a coroutine job that returns a result value (Deferred inherits from Job).
 		The Deferred interface includes a method called await(), which causes your code to wait without blocking
 		until the value is ready, and then that value is returned.	
-		
+
+		# suspend function : 
+			-	It is a kotlin function that can pause and resume later without blocking the thread while suspended. 
+			-	It can suspend, but it does not have to suspend every time it runs.
+			-	It can be called from another suspend function or coroutine but can't be called directly from ordinary function.
+			-	It does not automatically create a coroutine, switch threads, or make blocking code non-blocking
+			- 	Execution context comes from the caller unless explicitly changed, and calls remain sequential unless concurrency is introduced.
+
+
+		#	Feature					Purpose
+			------------			--------------------------------------
+			suspend fun				Define a function that can suspend
+			launch					Start a coroutine and return a Job
+			async					Start a coroutine and return a Deferred
+			withContext				Execute a block in another context and await its result
 		**/
 		
 		
