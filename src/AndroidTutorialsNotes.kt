@@ -161,12 +161,20 @@ Refer: AndroidSoftwareStack.png
 		|---> GlobalScope 	 : It lives till the application is running and rarely used in android.
 		|---> viewModelScope : Its a coroutine scope tied to a ViewModel so that when ViewModel destroyed then it will cancel all the coroutines/Job running within this scope.
 		|---> lifecycleScope : Its a coroutine scope tied to the Activity/Fragment lifecycle so that when corresponding activity/ fragment gets destroyed then it will cancel all the coroutines/Job running within this scope.
+		|---> viewLifecycleOwner.lifecycleScope : best for Fragment view-bound work.
+				-- viewLifecycleOwner.repeatOnLifecycle : It will stops collection when UI is not visible; restarts when visible again
 								e.g.
 										lifecycleScope.launch(Dispatchers.Main) {	delay(5000)	}
 										lifecycleScope.launchWhenCreated { }
 										lifecycleScope.launchWhenStarted { }
 										lifecycleScope.launchWhenResumed { }
-						
+
+										viewLifecycleOwner.lifecycleScope.launch {
+										   viewLifecycleOwner.repeatOnLifecycle (Lifecycle.State.STARTED) {
+										   		viewmodel.uiState.collect { render(it) }
+											}
+										}	
+										
 		Dispatchers (Context)
 		|---> Main 		: For main thread / UI thread i.e. while interaction with UI
 		|---> Default 	: For heavy computational work processing i.e. intensive CPU task sorting large data, parsing large json
