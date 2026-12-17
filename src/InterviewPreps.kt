@@ -594,11 +594,19 @@ Lazy-Loading feature is available in Kotlin.							This feature is not available
 						That is:You CANNOT have other Activities coming on top of this Activity. This Activity is a lone warrior in the Tasks playground.
 						Any activities started by this one open in a separate task.
 						e.g. 
-						Case1:  where A is Main Launcher, B is Single 
-								Activity sequence :	A → B → C 						=>	Task1 =>	(Bottom) A → B → C (Top)
-													D (Different X Affinity)		=>	Task2 =>	D (Top)
-													E (Different X Affinity)		=>	Task2 =>	E (Top)
-													F (Same Affinity as of A/B/C)	=>	Task1 =>	F (Top)
+						Activity sequence (Same/ No/ Default Affinity):	where A is Main Launcher, B is SingleInstance.
+								Activity sequence :	A → B 							=>	Task1 =>	A 
+																						Task2 =>	B 
+													A → B → C 						=>	Task1 =>	(Bottom) A → C (Top) // C share by default parent B affinity but as B is SingleInstance
+																						Task2 =>	B 
+													A → B → C -> B					=>	Task1 =>	(Bottom) A → C (Top) 
+																						Task2 =>	B	
+													A → B → C -> D					=>	Task1 =>	(Bottom) A → C -> D (Top) 
+																						Task2 =>	B
+													A → B → C -> D -> E	(Different X Affinity)		
+																					=>	Task1 =>	(Bottom) A → C -> D (Top) 
+																						Task2 =>	B
+																						Task3 =>	E																		
 			
 			NOTE for using “singleTask” & “singleInstance”: 	
 					When you launch an activity with a launchMode defined in Manifest, the Android system looks for the taskAffinity first. 
