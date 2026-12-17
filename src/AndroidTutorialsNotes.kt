@@ -234,6 +234,16 @@ Refer: AndroidSoftwareStack.png
 			launch					Start a coroutine and return a Job
 			async					Start a coroutine and return a Deferred
 			withContext				Execute a block in another context and await its result
+
+
+		#		delay() 						Vs 			Thread.sleep()
+				---------------								--------------------------------------
+			-	Suspend the coroutine						Blocks the thread
+			-	Thread can perform other work 				Thread cannot perform other work	
+			-	Cooperates with coroutine cancellation		Does not automatically cooperate with coroutine cancellation
+			
+
+			
 		**/
 		
 		
