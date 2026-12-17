@@ -589,7 +589,7 @@ Lazy-Loading feature is available in Kotlin.							This feature is not available
 												Task3 =>	(Bottom) C (Top)			// Foreground Activity
 												Task2 =>	(Bottom) B -> D -> E (Top)	// Background Activity
 						
-					- singleINstance
+					- singleInstance
 						This is exactly same as “singleTask” with one teeny-tiny difference. 
 						That is:You CANNOT have other Activities coming on top of this Activity. This Activity is a lone warrior in the Tasks playground.
 						Any activities started by this one open in a separate task.
@@ -606,7 +606,20 @@ Lazy-Loading feature is available in Kotlin.							This feature is not available
 													A → B → C -> D -> E	(Different X Affinity)		
 																					=>	Task1 =>	(Bottom) A → C -> D (Top) 
 																						Task2 =>	B
-																						Task3 =>	E																		
+																						Task3 =>	E	
+				- singleInstancePerTask
+						e.g. 
+						Activity sequence (Same/ No/ Default Affinity):	where A is Main Launcher, B is SingleInstance with same or diff Affinity.
+								Activity sequence :	A → B 							=>	Task1 =>	A 
+																						Task2 =>	B 
+													A → B → C 						=>	Task1 =>	A  // C share by default parent B affinity but as B is SingleInstance
+																						Task2 =>	(Bottom) B → C (Top)
+													A → B → C -> B					=>	Task1 =>	A  
+																						Task2 =>	B	
+													A → B -> D						=>	Task1 =>	A 
+																						Task2 =>	B -> D
+													
+																						
 			
 			NOTE for using “singleTask” & “singleInstance”: 	
 					When you launch an activity with a launchMode defined in Manifest, the Android system looks for the taskAffinity first. 
