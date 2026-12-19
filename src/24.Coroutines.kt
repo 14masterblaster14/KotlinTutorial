@@ -51,6 +51,9 @@
 											}
 										}	
 										
+		# CoroutineScope : It's an interface. Manually created scopes.
+		# coroutineScope : Its a suspend function which will create child scope and gives the guarantee to complete all the task of child scope before returning the value.
+										
 		Dispatchers (Context)
 		|---> Main 		: For main thread / UI thread i.e. while interaction with UI
 		|---> Default 	: For heavy computational work processing i.e. intensive CPU task sorting large data, parsing large json
@@ -106,10 +109,6 @@
 		
 		# Structured Concurrency :  It is set of language features and best practises introduced for kotlin coroutines to avoid leaks and manage them productively.
 		
-		# CoroutineScope : It's an interface.
-		
-		# coroutineScope : Its a suspend function which will create child scope and gives the guarantee to complete all the task of child scope before returning the value.
-		
 		  
 		The Deferred interface defines a coroutine job that returns a result value (Deferred inherits from Job).
 		The Deferred interface includes a method called await(), which causes your code to wait without blocking
@@ -138,11 +137,7 @@
 			-	Cooperates with coroutine cancellation		Does not automatically cooperate with coroutine cancellation
 			
 
-			
-*
-*   
-*
-*
+		
 *           Difference between join and await.
 * join waits for completion of launch.   await looks for the returned result.
 */
@@ -153,10 +148,93 @@ import kotlinx.coroutines.experimental.delay
 import kotlinx.coroutines.experimental.runBlocking
 
 
-suspend fun helloSuspend() {
-    println(" This is Suspending function")
-}
+### // Normal Raw Way (avoid) :
 
+	private var coroutineScope : CoroutineScope = CoroutineScope( Dispatchers.Main + SupervisorJob())
+
+	btn.setOnClickListener {
+
+		// CoroutineScope(Dispatchers.Main).launch {		// Independed coroutine scope, so need to give job to cancel it
+		coroutineScope.launch {								// Independed coroutine scope with 
+			//val result = doSomeCalculations()	// It will blcok Main thread
+			val result = withContext(Dispatchers.Default){
+				doSomeCalculations()
+			}
+			// Display result
+		}
+	}
+
+	override fun onDestroy() {
+		coroutineScope.cancel() // Need to hadle custom coroutine scopes to manage it manually as it is not lifecycle aware. So memory leak can happen
+	}
+
+
+# So better and recommended is to use lifecycle aware scopes 
+	i.e. lifecycleScope.launch { }
+
+
+### // Join 
+	override fun onCreate(..) {
+			saveUserLogs()
+	}
+	fun saveUserLogs(){
+		CoroutineScope(Dispatcher.IO).launch {
+			Log.d("Saving started...")
+			dalay(3000)
+			Log.d("Saving done!")
+		}
+		Log.d("User logs saved")
+	}
+	O/P : 
+			User logs saved
+			Saving started...
+			Saving done!
+	// This happens because it started Saving activity on other non blocking thread and it will continue executing next code.
+
+	// If you want a sequential execution then  we need to control it using Job instance =>
+
+	override fun onCreate(..) {
+		lifecycleScope.launch {
+			saveUserLogs()
+		}
+	}
+	suspend fun saveUserLogs(){
+		val job = CoroutineScope(Dispatcher.IO).launch {
+			Log.d("Saving started...")
+			dalay(3000)
+			Log.d("Saving done!")
+		}
+		job.join() // It will wait to get above job completed and then it will execute further code
+		Log.d("User logs saved")
+	}
+	O/P : 
+			Saving started...
+			Saving done!
+			User logs saved
+
+### // async .. await()
+	
+	override fun onCreate(..) {
+		lifecycleScope.launch {
+			fetchUserProfile()
+		}
+	}
+	suspend fun fetchUserProfile(){
+		val userDeferred = CoroutineScope(Dispatcher.IO).async {	// it's a Deferred<String>
+			Log.d("Fetching user profiles...")
+			dalay(3000)
+			"MasterBlaster"		// It will return string 
+		}
+		Log.d("Doing other work")
+		val userName = userDeferred.await()
+		Log.d("Fetched UserName : $userName")
+	}
+
+	O/P : 
+			Doing other work
+			Fetching user profiles...
+			Fetched UserName : MasterBlaster
+###
 
 fun main(Args: Array<String>) = runBlocking {
 
@@ -179,4 +257,9 @@ fun main(Args: Array<String>) = runBlocking {
 
 
 }
+
+suspend fun helloSuspend() {
+    println(" This is Suspending function")
+}
+
 
