@@ -1,6 +1,8 @@
 /*
 *    Coroutines:
 
+		- Coroutines are light weight process workers 
+		- One thread can have multiple coroutines 
 		
 		THREAD 1 |---> job_1 (coroutine_1)
 		|---> job_2 (coroutine_2)
@@ -17,6 +19,19 @@
 			job.cancel()				
 		
 		Coroutine works in scope i.e. we need to group the coroutines so that we can handle them in a better way and avoid leaks.
+
+		Syntax : 
+				CoroutineScope(coroutineContext).coroutineBuilder {
+					// coroutine code
+					}
+			where,
+				CoroutineScope	 -> where coroutine lives
+				coroutineContext -> Dispatcher + Job + other metadat
+				Dispatcher	-> which ythread to use 
+				Job	->	lifecycle / cancellation
+				coroutineBuilder -> coroutine builder functions (launch/async)
+				{} -> coroutine body i.e. work to be performed
+		
 		
 		Types of Coroutine Scopes:
 		|---> GlobalScope 	 : It lives till the application is running and rarely used in android.
