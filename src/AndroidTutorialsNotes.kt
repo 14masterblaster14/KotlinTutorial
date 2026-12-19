@@ -146,7 +146,8 @@ Refer: AndroidSoftwareStack.png
 						
 						
 10> Coroutines:
-
+				- Coroutine is a lightweight executers which will be very light than a thread. One thred can have multiple coroutines.
+				- Coroutines always returns a Job.
 		
 		THREAD 1 |---> job_1 (coroutine_1)
 		|---> job_2 (coroutine_2)
@@ -155,12 +156,13 @@ Refer: AndroidSoftwareStack.png
 		|       :
 		|---> job_n (coroutine_n)
 
+		
 		e.g. 
 			  val job = viewModelScope.launch {
 			  				delay(10,000)
 							println("Completed")
 							}
-			job.cancel()				
+			  job.cancel()		
 		
 		Coroutine works in scope i.e. we need to group the coroutines so that we can handle them in a better way and avoid leaks.
 		
@@ -204,6 +206,10 @@ Refer: AndroidSoftwareStack.png
 								It needs parent coroutine. It doesn't block parent coroutine. But if "await" is called then it blocks.
 								We use this for coroutines that does have any result as the return value.
 								It starts a coroutine with a result.Result available via await().
+
+								val deferred = CoroutineScope(Dispatchers.Main).async{}
+								* Deferred<T> extends Job
+								* A Deferred is a Job with a result
 
 		#   The main difference between launch() and async() is that the first one doesn’t allow to obtain a value returned by its coroutine block, 
 			while the second one allows the block to return a value that can be used outside the coroutine.
