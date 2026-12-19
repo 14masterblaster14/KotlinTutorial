@@ -197,17 +197,28 @@ Refer: AndroidSoftwareStack.png
 		|--->   launch      :   It's basic builder and doesn't block current thread. It needs scope.
 								It returns instance of job,which can be used as a ref to the coroutine.
 								We use this for coroutines that doesn't have any result as the return value.
+								It basically starts coroutine without returning a result.Returns a Job.
+								
 		|--->   async       :   It launches new coroutine w/o blocking current thread.
 								It returns instance of Deferred<T> and need to invoke await() to get the value.
 								It needs parent coroutine. It doesn't block parent coroutine. But if "await" is called then it blocks.
 								We use this for coroutines that does have any result as the return value.
-		#   The main difference between launch() and async() is that the first one doesn’t allow to obtain a value returned by its coroutine block, while the second one allows the block to return a value that can be used outside the coroutine.
+								It starts a coroutine with a result.Result available via await().
+
+		#   The main difference between launch() and async() is that the first one doesn’t allow to obtain a value returned by its coroutine block, 
+			while the second one allows the block to return a value that can be used outside the coroutine.
 		
-		|--->   Produce 	:   It's for coroutines which produce a stream of elements and returns an instance of ReceiveChannel Block current thread to run coroutines. So don't use it.
-		|--->   runBlocking : 	Block current thread to run this coroutines and returns a result of type T. So don't use it. Mostly used for testing.
+		|--->   Produce 	:   It's for coroutines which produce a stream of elements and returns an instance of ReceiveChannel Block current thread to run coroutines. 
+								So don't use it.
+
+		|--->   runBlocking : 	Block current thread to run this coroutines and returns a result of type T. 
+								So don't use it. Mostly used for testing.
 		
 		Coroutine Methods:
-		|--->   withContext
+		|--->   withContext : 	It switches the coroutine context and returns a result. 
+								It does not create a new Job.
+
+		
 		Suspended Functions:    A suspending function doesn't block a thread but only suspend the coroutine itself.
 								The thread is returned to the pool while the coroutine is waiting and when waiting is done
 								the coroutine resumes on the free thread in the pool.
