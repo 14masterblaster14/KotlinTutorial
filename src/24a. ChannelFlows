@@ -1,1 +1,61 @@
 
+/**
+    -  As coroutines handles single time resonse Object asynchronously with the help of suspend functions.
+    -  Kotlin has asynchronous stream support using Channels & Flows. 
+    -  Streams are of two tyes Hot and Cold.
+    -  Cold Streams are preferred over Hot Streams as Hot streams has Resource wastage and need to close it manually.
+    -  Channels (Send & Receive)
+    -  Flows (Emit & Collect)
+
+    Channels          Vs      Flows
+    ----------------  --      -----------------
+    Send & Receive            Emit & Collect
+    Hot                       Cold
+
+    *  Channels are Hot i.e. It's producers will send/produce the data continuously irrespective of any receiver is receiving thr data. e.g. FM, Radio etc.
+    *  Flows are Cold i.e. It's producer won't start emmiting/producing  the data values unless any collector won't start collecting it e.g. OTT, Youtube etc. 
+    *  In streams if producer is producing the streams of data faster than the consumer can collect it then we can have a bottleneck/ backpressure at consumer side. 
+       The same can happen at producer side as well in reverse situation.So coroutines address this by suspending execution rather than blocking threads.
+    
+ */
+
+### Channels :
+  e.g.
+  
+      fun producer(){
+        CoroutineScope(Dispatchers.Main).launch {
+          channel.send(1)
+          channel.send(2)
+        }
+      }
+
+      fun consumer(){
+        CoroutineScope(Dispatchers.Main).launch {
+          Log.i("MYTAG", " Channels: Received ", channel.receive().toString())
+          Log.i("MYTAG", " Channels: Received ", channel.receive().toString())
+        }
+      }
+
+ /*
+ 
+### Flow : 
+     -  A flow is a coroutine that can emit multiple values sequentially i.e stream of data.
+     -  It follows Producer, Consumer design pattern.
+     -  Flow also called as cold state flow as it won't start producing values unless someone won't start collecting it.
+ 
+ */
+e.g.
+
+  val myFlow  = flow<Int> {  // Producer
+            for (i in 1..100){
+                emit(i)
+                delay(1000L)
+            }
+        }
+
+        CoroutineScope(Dispatchers.Main).launch {   // Consumer
+            myFlow.collect{
+                Log.i("MYTAG", "Flow: Current index is $it")
+            }
+        }
+
