@@ -70,12 +70,14 @@
 								It returns instance of job,which can be used as a ref to the coroutine.
 								We use this for coroutines that doesn't have any result as the return value.
 								It basically starts coroutine without returning a result.Returns a Job.
+								e.g. var job = CoroutineScope(Dispatchers.IO).launch { }
 								
 		|--->   async       :   It launches new coroutine w/o blocking current thread.
 								It returns instance of Deferred<T> and need to invoke await() to get the value.
 								It needs parent coroutine. It doesn't block parent coroutine. But if "await" is called then it blocks.
 								We use this for coroutines that does have any result as the return value.
 								It starts a coroutine with a result.Result available via await().
+								e.g. var deferred = CoroutineScope(Dispatchers.IO).async { }
 
 		#   The main difference between launch() and async() is that the first one doesn’t allow to obtain a value returned by its coroutine block, 
 			while the second one allows the block to return a value that can be used outside the coroutine.
@@ -105,6 +107,11 @@
 							supervisorScope
 							coroutineScope
 							
+		# Job Vs Deferred 
+			- Job returns no value
+			- Deferred<T> extends Job
+			- A Deferred is a Job instance which returns a result
+		
 		# We can convert the callbacks to coroutine
 		
 		# Structured Concurrency :  It is set of language features and best practises introduced for kotlin coroutines to avoid leaks and manage them productively.
@@ -139,7 +146,7 @@
 
 		
 *           Difference between join and await.
-* join waits for completion of launch.   await looks for the returned result.
+* 	join waits for completion of launch.   await looks for the returned result.
 */
 
 import kotlinx.coroutines.experimental.CommonPool
