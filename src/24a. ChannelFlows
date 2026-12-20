@@ -42,7 +42,14 @@
      -  A flow is a coroutine that can emit multiple values sequentially i.e stream of data.
      -  It follows Producer, Consumer design pattern.
      -  Flow also called as cold state flow as it won't start producing values unless someone won't start collecting it.
- 
+     -  We can have multiple consumers for single producer.
+     -  Flow lifecycle events: onStart, onCompletion, and onEach
+     -  Terminal operators: collect, first, and toList 
+            These are terminal operators(suspend functions) which carry the suspend modifier and trigger flow execution.
+     -  Non Terminal operators: map and filter        
+             It transform and selectively emit items, they return a new cold flow until collected 
+     -  Flows preserve their coroutine context (thread like Dispatcher.MAIN/IO) i.e. running producer and collector code on the same context by default.
+        If we want to use different context then we need to use flowOn.
  */
 e.g.
 
@@ -52,10 +59,177 @@ e.g.
                 delay(1000L)
             }
         }
+        
+  private fun producer(): Flow<Int> {
+      return flow<Int> {
+          val list = listOf(1,2,3,4,5)
+          list.forEach {
+               delay(1000)
+               emit(it)
+          }
+      }
+  }
 
-        CoroutineScope(Dispatchers.Main).launch {   // Consumer
+  private fun getNumbers(): Flow<Int> {
+      val list = listOf (1,2,3,4,5,6,7)
+      returns list.asFlow()
+  }
+
+    override fun onCreate(..){
+    
+        CoroutineScope(Dispatchers.Main).launch {   // Consumer1
+        delay(1000)
             myFlow.collect{
-                Log.i("MYTAG", "Flow: Current index is $it")
+                Log.i("MYTAG", "Flow1: Current item is $it")
+            }
+        }      
+
+        CoroutineScope(Dispatchers.Main).launch {   // Consumer2
+            delay(2500)
+            myFlow.collect{
+                Log.i("MYTAG", "Flow2: Current item is $it")
             }
         }
+        
+    # o/P (For Consumer 1 & 2) -
+        Flow1: Current item is 1
+        Flow1: Current item is 2
+        Flow1: Current item is 3
+        Flow2: Current item is 1
+        Flow1: Current item is 4
+        Flow2: Current item is 2
+        Flow1: Current item is 5...
 
+        CoroutineScope(Dispatchers.Main).launch {   // Consumer3 : Flow lifecycle events: onStart, onCompletion, and onEach
+            producer()
+                .onStart {
+                    emit(-1)
+                    Log.i("MYTAG", "Producer: Starting Out")
+                }
+                .onCompletion {
+                    emit(6)
+                    Log.i("MYTAG", "Producer: Completed")
+                }
+                .onEach {
+                    Log.i("MYTAG", "Producer: About to emit -$it")
+                }
+                .collect {
+                    Log.i("MYTAG", "$it")
+            }
+        }
+        
+    # o/P  For Consumer 3 -
+        Producer: About to emit - -1
+        -1
+        Producer: Starting Out
+        Producer: About to emit - 1
+        1
+        Producer: About to emit - 2
+        2
+        ..
+        Producer: About to emit - 5
+        5
+        Producer: About to emit - 6
+        6
+        Producer: Completed  
+
+    
+        CoroutineScope(Dispatchers.Main).launch {   // Consumer4 : Terminal operators: collect, first, and toList
+            val result1 = producer().first()
+            Log.i("MYTAG", "Flow4:result1: ${result1.toString()"})
+            val result2 = producer().toList()
+            Log.i("MYTAG", "Flow4:result12: ${result2.toString()}") 
+        }
+        
+    # o/P For Consumer 4 -
+        Flow4:result1 : 1
+        Flow4:result2 : [1,2,3,4,5]
+
+    
+        CoroutineScope(Dispatchers.Main).launch {   // Consumer5 : Non Terminal operators: map and filter  
+            getNumbers()
+                .map {
+                    it * 2
+                }
+                .filter {
+                    it < 8 
+                }
+                .collect {
+                    Log.i("MYTAG", "getNumbers: ${it.toString}")
+                }
+        }
+        
+    # o/P For Consumer 5 -    
+        getNumbers: 2 
+        getNumbers: 4
+        getNumbers: 6
+
+    
+        CoroutineScope(Dispatchers.Main).launch {   // Consumer6 : without Buffer 
+            val time = measureTimeMillis {
+                producer()
+                    .collect {
+                        delay(1500)
+                        Log.i("MYTAG", "without Buffer: ${it.toString}")
+                    }
+            }
+            Log.i("MYTAG", "Total time without Buffer: ${time.toString}")
+        }
+     
+     # o/P For Consumer 6 - 
+        without Buffer: 1
+        without Buffer: 2
+        without Buffer: 3
+        without Buffer: 4
+        without Buffer: 5
+        Total time without Buffer: 12602
+
+     
+        CoroutineScope(Dispatchers.Main).launch {   // Consumer7 : with Buffer to handle slow consumers without blocking fast producers 
+            val time = measureTimeMillis {
+                producer()
+                    .buffer(3)        // so it can buffer 3 items
+                    .collect {
+                        delay(1500)
+                        Log.i("MYTAG", "with Buffer: ${it.toString}")
+                    }
+            }
+            Log.i("MYTAG", "Total time with Buffer: ${time.toString}")
+        }
+    
+    
+    # o/P For Consumer 7 - 
+        with Buffer: 1
+        with Buffer: 2
+        with Buffer: 3
+        with Buffer: 4
+        with Buffer: 5
+        Total time with Buffer: 8888     
+
+        CoroutineScope(Dispatchers.Main).launch {   // Consumer8 : flowOn  
+            producer()
+                .map {
+                    it * 2
+                }
+                .filter {
+                    it < 8 
+                }
+                .flowOn(Dispatchers.IO)    // here producers and it's all operator (i.e. above block of flowOn) will get executed on Dispatchers.IO thread
+                                              and below block of flowOn i.e. collect will get executed on Dispatchers.Main
+                .collect {
+                    Log.i("MYTAG", "getNumbers: ${it.toString}")
+                }
+        }
+
+        # o/P For Consumer 8 -    
+        getNumbers: 2 
+        getNumbers: 4
+        getNumbers: 6
+  }
+        
+
+
+
+   
+
+        
