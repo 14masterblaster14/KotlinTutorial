@@ -377,7 +377,7 @@ A) Transformation Operators:
   transform() : can produce zero, one, or multiple outputs.
   
 B) Filtering Operators:  
-  filter()    : 
+  filter()    : Filters based on predicate
   take(N)     : Collects only first N values e.g. take(2)
   takeWhile{} : Takes value while a predicate is true
   drop(N)     : Skips first N values e.g. drop(2)
