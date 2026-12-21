@@ -502,7 +502,7 @@ J) State and Shared Flow Operators :
 
     ** Combining Operators: zip() , combine()
     
-         val flow1 = flowOf(1,2,3)
+         val flow1 = flowOf(1,2,3,4)
          val flow2 = flowOf("A","B","C")
          
          flow1.zip(flow2) { number, letter ->
@@ -510,22 +510,40 @@ J) State and Shared Flow Operators :
              }.collect {
                  println(it)
              }
-
-          flow1.combine(flow2) { number, letter ->
-              "$number $letter"
-             }.collect {
-                 println(it)
-             }   
              
       # zip O/P :
           1 -> A
           2 -> B
           3 -> C
 
-        combine O/P : it canvary depending on coroutine scheduling
+        val flow3 = flow{
+            emit(1)
+            delay(1000)
+            emit(2)
+            delay(1000)
+            emit(3)
+            }
+
+        val flow4 = flow{
+            emit("A")
+            delay(1500)
+            emit("B")
+            delay(1500)
+            emit("C")
+            }    
+
+        flow3.combine(flow4) { number, letter ->
+              "$number $letter"
+             }.collect {
+                 println(it)
+             }   
+             
+        combine O/P : 
           1 A
           2 A
           2 B
+          3 B
+          3 C
 
      **  Flattening Operators: flatMapConcat(), flatMapMerge(), flatMapLatest() : are useful when each emitted value creates another Flow.
 
