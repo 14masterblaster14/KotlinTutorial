@@ -457,7 +457,12 @@ J) State and Shared Flow Operators :
         stateIn() : Converts a Flow into a StateFlow
         shareIn() : Converts a Flow into a SharedFlow
      
-     
+###
+    *** Most important Flow Operators used in Android Development :
+        map() , filter(), combine(), flatmapLatest(), debounce(), distinctUntilChanged(), collectLatest(), catch(), flowOn(), stateIn().
+
+    *** Combine(), flatmapLatest(), debounce(), collectLatest(), stateIn() are useful for reactive UI state , search functionality and asynchronous data handling.
+
     ** map, transform, filter
     
         flowOf(1,2,3)
