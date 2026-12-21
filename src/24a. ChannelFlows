@@ -42,14 +42,42 @@
      -  A flow is a coroutine that can emit multiple values sequentially i.e stream of data.
      -  It follows Producer, Consumer design pattern.
      -  Flow also called as cold state flow as it won't start producing values unless someone won't start collecting it.
-     -  We can have multiple consumers for single producer.
+     -  We can have multiple consumers for single producer and each consumer will receive an independent object of producer.
      -  Flow lifecycle events: onStart, onCompletion, and onEach
      -  Terminal operators: collect, first, and toList 
             These are terminal operators(suspend functions) which carry the suspend modifier and trigger flow execution.
      -  Non Terminal operators: map and filter        
              It transform and selectively emit items, they return a new cold flow until collected 
      -  Flows preserve their coroutine context (thread like Dispatcher.MAIN/IO) i.e. running producer and collector code on the same context by default.
-        If we want to use different context then we need to use flowOn.
+        If we want to use different context (context switching) then we need to use flowOn.
+     -  Exception Handling with try-catch: Wrapping flow collection in try-catch catches errors occurring in either the producer or collector.
+        We can handle Emitters as well as collectors errors in try catch block of Collectors but there is a provision of catch to handle emitters errors in emitters block 
+        and also can provides the fallback mechanism as well.
+     -  Exception Handling with catch Operator: The catch operator handles producers exceptions cleanly, logs errors, and can emit fallback values like -1 
+
+### SharedFlow : 
+    - It's a Hot flow in nature. 
+      i.e. If there are multiple consumers for single producer and first consumer joins early then it will start consuming the data. 
+      And the second consumer joins late then it will start consuming the data of producer with current producers value 
+      i.e. it will loose the earlier data which has been emitted before it's joininig. 
+      But we have a reply property wherein we can define the number of earlier values which can be received by consumer who joined the party later.
+    - it has two types
+        - MutableSharedFlow (mutable in nature)
+        - SharedFlow (imutable in nature)
+
+### StateFlow : 
+    - It's a Sharedflow only i.e. Hot in nature but it will maintain the state i.e. it will store the last/latest value as a state.
+    - It's as good as with buffer 1 but it will store the last state and will be available for collector even if emitter finishes with the data. 
+      So even if collector starts collecting the emmited values after emitter finished the data still collector will receive the last emitted data .
+
+### LiveData Vs StateFlow
+    -  LiveData : All transformations and Operators i.e. map, filter etc happens on Main Thread so impacting performance.  
+       StateFlow : All transformations and Operators can switch to different thread with the help of flowOn and can improve the performance.
+    -  We have more operators in Flow compare to the LiveData
+    -  LiveData : It's a LifeCycle dependent or aware component
+       StateFlow : It's a CoroutineScope awaye component i.e. we can control the flows with the help for CoroutineScope which is more efficient than lifecycle.
+      
+###   
  */
 e.g.
 
@@ -77,7 +105,7 @@ e.g.
 
     override fun onCreate(..){
     
-        CoroutineScope(Dispatchers.Main).launch {   // Consumer1
+   ##     CoroutineScope(Dispatchers.Main).launch {   // Consumer1
         delay(1000)
             myFlow.collect{
                 Log.i("MYTAG", "Flow1: Current item is $it")
@@ -100,7 +128,7 @@ e.g.
         Flow2: Current item is 2
         Flow1: Current item is 5...
 
-        CoroutineScope(Dispatchers.Main).launch {   // Consumer3 : Flow lifecycle events: onStart, onCompletion, and onEach
+   ##     CoroutineScope(Dispatchers.Main).launch {   // Consumer3 : Flow lifecycle events: onStart, onCompletion, and onEach
             producer()
                 .onStart {
                     emit(-1)
@@ -134,7 +162,7 @@ e.g.
         Producer: Completed  
 
     
-        CoroutineScope(Dispatchers.Main).launch {   // Consumer4 : Terminal operators: collect, first, and toList
+   ##     CoroutineScope(Dispatchers.Main).launch {   // Consumer4 : Terminal operators: collect, first, and toList
             val result1 = producer().first()
             Log.i("MYTAG", "Flow4:result1: ${result1.toString()"})
             val result2 = producer().toList()
@@ -146,7 +174,7 @@ e.g.
         Flow4:result2 : [1,2,3,4,5]
 
     
-        CoroutineScope(Dispatchers.Main).launch {   // Consumer5 : Non Terminal operators: map and filter  
+  ##      CoroutineScope(Dispatchers.Main).launch {   // Consumer5 : Non Terminal operators: map and filter  
             getNumbers()
                 .map {
                     it * 2
@@ -165,7 +193,7 @@ e.g.
         getNumbers: 6
 
     
-        CoroutineScope(Dispatchers.Main).launch {   // Consumer6 : without Buffer 
+  ##      CoroutineScope(Dispatchers.Main).launch {   // Consumer6 : without Buffer 
             val time = measureTimeMillis {
                 producer()
                     .collect {
@@ -185,7 +213,7 @@ e.g.
         Total time without Buffer: 12602
 
      
-        CoroutineScope(Dispatchers.Main).launch {   // Consumer7 : with Buffer to handle slow consumers without blocking fast producers 
+ ##       CoroutineScope(Dispatchers.Main).launch {   // Consumer7 : with Buffer to handle slow consumers without blocking fast producers 
             val time = measureTimeMillis {
                 producer()
                     .buffer(3)        // so it can buffer 3 items
@@ -206,7 +234,7 @@ e.g.
         with Buffer: 5
         Total time with Buffer: 8888     
 
-        CoroutineScope(Dispatchers.Main).launch {   // Consumer8 : flowOn  
+   ##     CoroutineScope(Dispatchers.Main).launch {   // Consumer8 : flowOn  
             producer()
                 .map {
                     it * 2
@@ -217,7 +245,7 @@ e.g.
                 .flowOn(Dispatchers.IO)    // here producers and it's all operator (i.e. above block of flowOn) will get executed on Dispatchers.IO thread
                                               and below block of flowOn i.e. collect will get executed on Dispatchers.Main
                 .collect {
-                    Log.i("MYTAG", "getNumbers: ${it.toString}")
+                    Log.i("MYTAG", "getNumbers Collector Thread: ${it.toString}")
                 }
         }
 
@@ -225,10 +253,292 @@ e.g.
         getNumbers: 2 
         getNumbers: 4
         getNumbers: 6
+
+  ##    Exception Handling : We can handle Emitters as well as collectors errors in try catch block of Collectors but 
+        there is a provision of catch to handle emitters errors in emitters block and also can provides the fallback mechanism as well.
+
+    private fun producer1(): Flow<Int> {
+          return flow<Int> {
+          val list = listOf(1,2,3,4,5)
+          list.forEach {
+               delay(1000)
+               Log.i("MYTAG", "Emitter Thread: ${Thread.currentThread().name}")
+               emit(it)
+               throw Exception("Error in Emitter")
+          }
+      }.catch {
+          Log.i("MYTAG", "Emitter Catch: ${it.message}")
+          emit(-1) // Fallback mechanism
+      }
+    }
+
+    CoroutineScope(Dispatchers.Main).launch {   // Consumer9 : with Buffer to handle slow consumers without blocking fast producers 
+            try {
+                producer1()
+                    .collect {
+                        Log.i("MYTAG", "Collector Thread: $it ${Thread.currentThread().name}")
+                        throw Exception("Error in Collector") 
+                    }
+            }
+            catch (e: Exception){
+                Log.i("MYTAG", "Collector Thread: ${e.message.toString()}") // Here we can handle Emitters as well as collectors errors
+            }
+        }
+
+      # o/P For Consumer 9 -  
+        Emitter Thread: main
+        Collector Thread: main
+        Emitter Catch: Error in Emitter
+        // Collector Thread: Error in Emitter // It won't get executed as emitter exception is handled at producers catch block only
+        Collector Thread: -1 main
+        Collector Thread: Error in Collector
+
+
+  ##    MutableSharedFlow :  
+
+      private fun producer2(): Flow<Int> {
+          val mutableSharedFlow = MutableSharedFlow<Int>(replay: 2) // Setting replay lets late consumers receive a specified number 
+                      // of previously emitted values from the time of starting collecting but during emitter emitting the values only.
+          GlobalScope.launch {
+              val list = listOf<Int>(1,2,3,4,5)
+              list.forEach {
+                  mutableSharedFlow.emit(it)
+                  delay(1000)
+              }
+          }
+          return mutableSharedFlow
+      }
+
+      CoroutineScope(Dispatchers.Main).launch {   
+            val result = producer2()
+            resule.collect {
+                Log.i("MYTAG", "Collector1 Item - $it")
+            }
+        }
+
+      CoroutineScope(Dispatchers.Main).launch {   
+            val result = producer2()
+            delay(2500)
+            resule.collect {
+                Log.i("MYTAG", "Collector2 Item - $it")
+            }
+        }  
+
+     # o/P : 
+        Collector1 Item - 1
+        Collector1 Item - 2
+        Collector1 Item - 3
+        Collector2 Item - 2
+        Collector2 Item - 3
+        Collector2 Item - 4
+        Collector1 Item - 4
+        Collector2 Item - 5
+        Collector1 Item - 5  
+
+   ##    StateFlow :  
+
+        //private fun producer3(): Flow<Int> {        // Case 1
+        private fun producer3(): StateFlow<Int> {     // Case 2       
+            val mutableStateFlow = MutableStateFlow(10)
+            GlobalScope.launch {
+                delay(2000)
+                mutableStateFlow.emit(20)
+                delay(2000)
+                mutableStateFlow.emit(30)
+            }
+            return mutableStateFlow
+        }
+
+       GlobalScope.launch (Dispatchers.Main) {   // Case 1
+            val result = producer3()
+            delay(6000)
+            resule.collect {
+                Log.i("MYTAG", "Collector Item - $it")
+            }
+        }  
+
+        GlobalScope.launch (Dispatchers.Main) {   // Case 2
+            val result = producer3()
+            Log.i("MYTAG", "Collector Item - ${result.value}")
+            
+        }  
+
+        # o/P : Case 1
+        Collector1 Item - 30
+
+        # o/P : Case 2
+        Collector1 Item - 10
+
+
+  ### Flow Operators :
+
+A) Transformation Operators:
+  map()       : produce one output per input.
+  transform() : can produce zero, one, or multiple outputs.
+  
+B) Filtering Operators:  
+  filter()    : 
+  take(N)     : Collects only first N values e.g. take(2)
+  drop(N)     : Skips first N values e.g. drop(2)
+  distinctUntilChanged()    : Removes consecutive duplicate values
+                              Real-world use case: Avoiding unnecessary UI updates when a value hasn't changed.
+
+C) Combining Operators:
+  zip() :   Combines values from two flows pair by pair. 
+            It waits for matching values from both flows    
+            If one flow has fewer element then only available pairs are emitted.
+              
+  combine() :   Combines the latest values from multiple flows. 
+                Combining username and password validation states to enable a login button
+                 
+      Zip()                        Vs     Combine
+      ---------------------------- --    ----------------------------------
+      Combines values pair by pair        Combines latest available values
+      Waits for matching elements         Reacts when either flow updates
+      Useful for paired data              Useful for reactive UI state
+              
+D) Flattening Operators: are useful when each emitted value creates another Flow.
+
+    flatMapConcat() : Executes inner flows sequentially
+                      Each inner flow completes before the next begins
+                      
+    flatMapMerge() : Executes multiple inner flows concurrently
+                     Oredr is not guaranteed
+                     Real-world use case: Performing multiple independent API requests concurrently
+                     
+    flatMapLatest() : Cancels the previous inner Flow when a new value arrives                  
+                      Real-world use case: Search APIs where older search requests should be cancelled
+
+E) Time Based Operators: Most useful in Android Applications.
+
+    debounce() : Waits for a period of inactivity before emitting the latest value.
+    sample() : Emits the latest value at periodic intervals if a new value is available 
+
+    debounce()                    Vs     sample()
+    ---------------------------   --    -------------------------------- 
+    Waits for inactivity                 Emits at periodic intervals
+    Good for search input                Good for frequent sensor updates
+    Resets timer for new values          Uses fixed sampling intervals
+
+    
+    ** map, transform, filter
+    
+        flowOf(1,2,3)
+            .map {it * 2}                    // 2,4,6
+            . transform {                     // Allows emitting multiple values for each input
+                emit("Before $it")
+                emit("After $it")
+            }
+            .filter { it % 3 == 0}
+            .collect { println (it)}
+            
+      # O/P : 
+              Before 6
+              After 6
+              
+    ** take(N), drop(N)
+    
+        flowOf(10,20,30,40,50,60)
+            .take(4)                    // 10,20,30,40
+            .drop(2)                    // 30,40
+            .collect { println (it)}
+            
+      # O/P :  30,40
+
+    ** distinctUntilChanged()
+    
+        flowOf(1,1,2,2,3,1)
+            .distinctUntilChanged()    // 1,2,3,1
+            .collect { println (it)}
+
+     # O/P : 1,2,3,1 
+         Here final 1 is emitted because it differs from the preceding 3.
+         Real-world use case: Avoiding unnecessary UI updates when a value hasn't changed.
+
+    ** zip() , combine()
+    
+         val flow1 = flowOf(1,2,3)
+         val flow2 = flowOf("A","B","C")
+         
+         flow1.zip(flow2) { number, letter ->
+             "$number -> $letter"
+             }.collect {
+                 println(it)
+             }
+
+          flow1.combine(flow2) { number, letter ->
+              "$number $letter"
+             }.collect {
+                 println(it)
+             }   
+             
+      # zip O/P :
+          1 -> A
+          2 -> B
+          3 -> C
+
+        combine O/P : it canvary depending on coroutine scheduling
+          1 A
+          2 A
+          2 B
+
+     **  flatMapConcat(), flatMapMerge(), flatMapLatest() : are useful when each emitted value creates another Flow.
+
+         flowOf(1,2,3)
+             .flatMapConcat { number ->
+                 flow {
+                  emit("$number A")
+                  emit("$number B")
+                 }
+             }
+             .collect { println(it) }
+
+      # O/P :   
+          1 A
+          1 B
+          2 A
+          2 B
+          3 A
+          3 B
+
+       flowOf(1,2,3)
+             .flatMapMerge { number ->
+                 flow {
+                  delay(1000)
+                  emit(number * 10)
+                 }
+             }
+             .collect { println(it) }
+             
+       # O/P :   order is not guarenteed.
+          10
+          20
+          30
+
+       flow {
+               emit(1)
+               delay(100)
+               emit(2)
+               delay(100)
+               emit(3)
+           }
+            .flatMapLatest { number ->
+                 flow {
+                  delay(200)
+                  emit(number * 10)
+                 }
+             }
+             .collect { println(it) }     
+
+        # O/P : 30  
+           ( 1 starts processing, 2 arrives before processing finishes, cancelling previous inner flow 2, 
+             Value 3 arrives and cancel processing for 2. SO only 30 is emitted )    
+
+             
   }
         
-
-
+        
+        
 
    
 
