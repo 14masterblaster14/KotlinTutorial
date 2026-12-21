@@ -379,7 +379,9 @@ A) Transformation Operators:
 B) Filtering Operators:  
   filter()    : 
   take(N)     : Collects only first N values e.g. take(2)
+  takeWhile{} : Takes value while a predicate is true
   drop(N)     : Skips first N values e.g. drop(2)
+  dropWhile{} : Drop values while a predicate is true
   distinctUntilChanged()    : Removes consecutive duplicate values
                               Real-world use case: Avoiding unnecessary UI updates when a value hasn't changed.
 
@@ -420,7 +422,42 @@ E) Time Based Operators: Most useful in Android Applications.
     Good for search input                Good for frequent sensor updates
     Resets timer for new values          Uses fixed sampling intervals
 
-    
+ F) Flow Execution Operators: 
+
+     flowOn() :    Changes the coroutine context of upstream Flow operations
+                   Real-world use: Running upstream DB /file operations on IO dispatcher
+     buffer() :    Allows the producer and collector to work concurrently.
+                   It buffers values to handle backpressure.
+                   Without buffering , the producer normally waits for the collector to process each emitted value.
+                   With buffering, the producer can continue emitting while the collector processes earlier values.
+     conflate() :  Skips the intermediate values when the collector is slow.
+                   The collector receives the most recent available value instead of processing every intermediate value
+                   Real-world use: Updating a UI with rapidly changing progress values.
+     collectLatest() : Cancels the previous collection block when a new value arrives.
+                       Real-world use: Rendering the latest search results without finishing outdated UI updates.
+                       
+G) Exception Handling Operators:
+
+     catch() : Handles exceptions occuring upstream
+     retry() : Retries an upstream Flow after failure.
+
+H) Lifecycle Operators : onStart(), onEach(), onCompletion()
+
+I) Terminal Operators : 
+        first()  : Returns the first emitted value
+        last()   : Returns the last value emitted by the Flow
+        count    : Counts teh number of values emitted by the Flow
+        single() : Expects exactly one value to be emitted
+        toList() : Converts Flow emissions into a List
+        toSet()  : Converts Flow emissions to a Set
+        reduce() : Combines values into one result
+        fold()   : Accumulates values starting with initial value
+
+J) State and Shared Flow Operators :
+        stateIn() : Converts a Flow into a StateFlow
+        shareIn() : Converts a Flow into a SharedFlow
+     
+     
     ** map, transform, filter
     
         flowOf(1,2,3)
@@ -436,14 +473,16 @@ E) Time Based Operators: Most useful in Android Applications.
               Before 6
               After 6
               
-    ** take(N), drop(N)
+    ** take(N), takewhile{},  drop(N), dropWhile{}
     
-        flowOf(10,20,30,40,50,60)
-            .take(4)                    // 10,20,30,40
-            .drop(2)                    // 30,40
+        flowOf(10,20,30,40,50,60,70,80)
+            .take(6)                    // 10,20,30,40,50,60
+            .drop(2)                    // 30,40,50,60
+            .takeWhile { it > 30 }      // 40,50,60
+            .dropWhile { it >= 50}      // 50,60  
             .collect { println (it)}
             
-      # O/P :  30,40
+      # O/P :  50,60
 
     ** distinctUntilChanged()
     
@@ -455,7 +494,7 @@ E) Time Based Operators: Most useful in Android Applications.
          Here final 1 is emitted because it differs from the preceding 3.
          Real-world use case: Avoiding unnecessary UI updates when a value hasn't changed.
 
-    ** zip() , combine()
+    ** Combining Operators: zip() , combine()
     
          val flow1 = flowOf(1,2,3)
          val flow2 = flowOf("A","B","C")
@@ -482,7 +521,7 @@ E) Time Based Operators: Most useful in Android Applications.
           2 A
           2 B
 
-     **  flatMapConcat(), flatMapMerge(), flatMapLatest() : are useful when each emitted value creates another Flow.
+     **  Flattening Operators: flatMapConcat(), flatMapMerge(), flatMapLatest() : are useful when each emitted value creates another Flow.
 
          flowOf(1,2,3)
              .flatMapConcat { number ->
@@ -511,9 +550,8 @@ E) Time Based Operators: Most useful in Android Applications.
              .collect { println(it) }
              
        # O/P :   order is not guarenteed.
-          10
-          20
-          30
+          10 20 30
+          
 
        flow {
                emit(1)
@@ -534,7 +572,150 @@ E) Time Based Operators: Most useful in Android Applications.
            ( 1 starts processing, 2 arrives before processing finishes, cancelling previous inner flow 2, 
              Value 3 arrives and cancel processing for 2. SO only 30 is emitted )    
 
+       **  Time Based Operators: debounce() & sample()
+
+           flow {
+               emit(1)
+               delay(100)
+               emit(2)
+               delay(100)
+               emit(3)
+               delay(500)
+               emit(4)
+           }
+           .debounce(300)
+           .collect { println(it) }
+
+           # O/P : 3 4 
+
+           flow {
+               repeat(5) {
+                   emit(it)
+                   delay(100)
+               }
+           }
+           .sample(250)
+           .collect { println(it)}
+
+           # O/P : 1 2
+
+       **    Flow Execution Operators: flowOn(), buffer(), conflate(), collectLatest() 
+
+           flow {
+               emit(1)
+               emit(2)
+           }
+           .map{ it * 10}
+           .flowOn(Dispatchers.IO)
+           .collect{ println(it)}
+           
+           # Here flow creation and map() run in IO dispatcher and collect runs in the collectors coroutine context
              
+            flow {
+                repeat(3) {
+                    delay(100)
+                    emit(it)
+                }
+            }
+            .buffer()
+            .collect {
+                delay(300)
+                println(it)
+            }
+
+            # O/P : 0 1 2
+
+            flow {
+                repeat(5) {
+                    emit(it)
+                    delay(100)
+                }
+            }
+            .conflate()
+            .collect {
+                delay(300)
+                println(it)
+            }
+
+            # O/P : 0 2 4
+
+            flow {
+                emit(1)
+                delay(100)
+                emit(2)
+                delay(100)
+                emit(3)
+                }
+            }
+            .collectLatest {
+                delay(300)
+                println(it)
+            }
+
+            # O/P : 1 3
+
+     ** Exception Handling Operators: catch(), retry()
+
+       flow {
+           emit(1)
+           throw RuntimeException("API Failed")
+       }
+       .catch {
+           emit(-1)
+       }
+       .collect {
+           println(it)
+       }   
+
+       # O/P : 1 -1
+       If the upstream Flow fails, catch() can handle the exception and emit a fallback value.
+       Note that catch() does not catch exceptions thrown downstream in collect().
+
+       var attempts = 0
+       flow {
+           attempts++
+           if(attempts < 3) {
+           throw RuntimeException(" Failed")
+           }
+           emit("Success")
+       }
+       .retry(2)
+       .collect {
+           println(it)
+       }
+
+       # O/P : Success // Here retry(2) allows two retries after the initial attempt
+
+     **   Terminal Operators : first(),  last(), count(), single(), toList(), toSet(), reduce(), fold()
+
+        val result = flowOf(10,20,30,40,50,60).first()    //10
+        val result = flowOf(10,20,30,40,50,60).last()    //60
+        val result = flowOf(10,20,30,40,50,60).count()    //6
+        val result = flowOf(1).single()        //    1
+        val result = flowOf(1,2,3).toList()    // [1,2,3]
+        val result = flowOf(1,2,2,3).toSet()   // [1,2,3]
+        
+        val result = flowOf(1,2,3,4)
+                        .reduce { accumulator, value -> accumulator + value }
+         println(result)    // 10
+
+        val sum =  flowOf(1,2,3,4)
+                        .fold(5) { accumulator, value -> accumulator + value }
+         println(sum)    // 15
+
+    ** State and Shared Flow Operators : stateIn(), shareIn()
+         
+       val stateFlow = flowOf(1,2,3)
+                           .stateIn(scope, SharingStarted.Lazily, 0)
+       stateFlow.collect { println(it) }                    
+
+       # O/P : 1 2 3
+
+       val sharedFlow = flowOf(1, 2, 3)
+                            .shareIn(scope, SharingStarted.Eagerly)
+       sharedFlow.collect { println(it) }
+
+       # O/P : 1 2 3
   }
         
         
