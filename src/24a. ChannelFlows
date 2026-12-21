@@ -373,10 +373,12 @@ e.g.
   ### Flow Operators :
 
 A) Transformation Operators:
+
   map()       : produce one output per input.
   transform() : can produce zero, one, or multiple outputs.
   
-B) Filtering Operators:  
+B) Filtering Operators: 
+
   filter()    : Filters based on predicate
   take(N)     : Collects only first N values e.g. take(2)
   takeWhile{} : Takes value while a predicate is true
@@ -386,6 +388,7 @@ B) Filtering Operators:
                               Real-world use case: Avoiding unnecessary UI updates when a value hasn't changed.
 
 C) Combining Operators:
+
   zip() :   Combines values from two flows pair by pair. 
             It waits for matching values from both flows    
             If one flow has fewer element then only available pairs are emitted.
