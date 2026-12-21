@@ -418,6 +418,17 @@ D) Flattening Operators: are useful when each emitted value creates another Flow
 E) Time Based Operators: Most useful in Android Applications.
 
     debounce() : Waits for a period of inactivity before emitting the latest value.
+                 It means whenever new value arrives wait for let's say 300 millisecond. 
+                 If another value arrives during that period then discard the previous pending value and restrt the timer. 
+                 If no new value arrives for 300 ms then emit the latest value.
+                 Real-world use case: Imagin you are typing in searchbox 
+                     H
+                     He
+                     Hel
+                     .. Hello
+                     => Here you don't want to send each character seperately. 
+                     Instead you will wait until typing stops and then search.
+                     
     sample() : Emits the latest value at periodic intervals if a new value is available 
 
     debounce()                    Vs     sample()
@@ -602,7 +613,7 @@ J) State and Shared Flow Operators :
              }
              .collect { println(it) }     
 
-        # O/P : 
+    # O/P : 
               1 - Started
               2 - Started
               3 - Started
