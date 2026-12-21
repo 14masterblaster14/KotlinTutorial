@@ -389,8 +389,9 @@ C) Combining Operators:
   zip() :   Combines values from two flows pair by pair. 
             It waits for matching values from both flows    
             If one flow has fewer element then only available pairs are emitted.
+            
               
-  combine() :   Combines the latest values from multiple flows. 
+  combine() :   Combines the latest values from multiple flows at every emitted values from all flows. 
                 Combining username and password validation states to enable a login button
                  
       Zip()                        Vs     Combine
