@@ -405,11 +405,11 @@ C) Combining Operators:
               
 D) Flattening Operators: are useful when each emitted value creates another Flow.
 
-    flatMapConcat() : Executes inner flows sequentially
-                      Each inner flow completes before the next begins
+    flatMapConcat() : Executes inner flows sequentially and preserves the order of inner Flow processing
+                      Each inner flow completes before it starts begining of next outer flow.
                       
     flatMapMerge() : Executes multiple inner flows concurrently
-                     Oredr is not guaranteed
+                     It does not wait for the first inner Flow to complete before starting of next outer flow.
                      Real-world use case: Performing multiple independent API requests concurrently
                      
     flatMapLatest() : Cancels the previous inner Flow when a new value arrives                  
@@ -554,6 +554,7 @@ J) State and Shared Flow Operators :
              .flatMapConcat { number ->
                  flow {
                   emit("$number A")
+                  delay(1000)
                   emit("$number B")
                  }
              }
@@ -570,15 +571,20 @@ J) State and Shared Flow Operators :
        flowOf(1,2,3)
              .flatMapMerge { number ->
                  flow {
+                  emit("$number - First")
                   delay(1000)
-                  emit(number * 10)
+                  emit("$number - Second")
                  }
              }
              .collect { println(it) }
              
        # O/P :   order is not guarenteed.
-          10 20 30
-          
+          1 - First
+          2 - First
+          3 - First
+          1 - Second
+          2 - Second
+          3 - Second
 
        flow {
                emit(1)
@@ -589,15 +595,21 @@ J) State and Shared Flow Operators :
            }
             .flatMapLatest { number ->
                  flow {
-                  delay(200)
-                  emit(number * 10)
+                    emit("$number - Started")
+                    delay(500)
+                    emit("$number - Completed")
                  }
              }
              .collect { println(it) }     
 
-        # O/P : 30  
-           ( 1 starts processing, 2 arrives before processing finishes, cancelling previous inner flow 2, 
-             Value 3 arrives and cancel processing for 2. SO only 30 is emitted )    
+        # O/P : 
+              1 - Started
+              2 - Started
+              3 - Started
+              3 - Completed
+           ( 1 starts processing, 2 arrives before 1st processing finishes, cancelling previous 1st inner flow ,
+             2 starts processing, 3 arrives before 2nd processing finishes, cancelling previous 2nd inner flow ,
+             Value 3 arrives and cancel processing for 2 and finishes inner flow.)    
 
        **  Time Based Operators: debounce() & sample()
 
