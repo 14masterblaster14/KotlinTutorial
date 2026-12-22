@@ -473,7 +473,12 @@ E) Time Based Operators: Most useful in Android Applications.
 G) Exception Handling Operators:
 
      catch() : Handles exceptions occuring upstream
-     retry() : Retries an upstream Flow after failure.
+               If the upstream (emmiter) Flow fails, catch() can handle the exception and emit a fallback value.
+               Note that catch() does not catch exceptions thrown downstream (collectors) in collect().
+  
+     retry() : Retries an upstream (emmiter) Flow after failure.
+               It restarts collection of upstream (emmiter) flow when it fails , upto the specified number of retries.
+               retry(3) means total 4 executions (1 normal and 3 retry)
 
 H) Lifecycle Operators : onStart(), onEach(), onCompletion()
 
