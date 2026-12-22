@@ -497,8 +497,8 @@ I) Terminal Operators :
         fold()   : Accumulates values starting with initial value
 
 J) State and Shared Flow Operators :
-        stateIn() : Converts a Flow into a StateFlow
-        shareIn() : Converts a Flow into a SharedFlow
+        stateIn() : Converts a cold Flow into a hot StateFlow
+        shareIn() : Converts a cold Flow into a hot SharedFlow
      
 ###
     *** Most important Flow Operators used in Android Development :
