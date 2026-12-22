@@ -480,6 +480,10 @@ G) Exception Handling Operators:
                It restarts collection of upstream (emmiter) flow when it fails , upto the specified number of retries.
                retry(3) means total 4 executions (1 normal and 3 retry)
 
+     retryWhen() : It is similar to retry(), but it gives you more control to check in whcih condition we can retry.
+                   Like you can check type of exception , add delay between retries.
+                   Real-world use: We can retry API network calls for specific errors with some delay.
+
 H) Lifecycle Operators : onStart(), onEach(), onCompletion()
 
 I) Terminal Operators : 
