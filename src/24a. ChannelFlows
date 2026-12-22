@@ -419,7 +419,7 @@ E) Time Based Operators: Most useful in Android Applications.
 
     debounce() : Waits for a period of inactivity before emitting the latest value.
                  It means whenever new value arrives wait for let's say 300 millisecond. 
-                 If another value arrives during that period then discard the previous pending value and restrt the timer. 
+                 If another value arrives during that period then discard the previous pending value and restart the timer. 
                  If no new value arrives for 300 ms then emit the latest value.
                  Real-world use case: Imagin you are typing in searchbox 
                      H
@@ -429,7 +429,12 @@ E) Time Based Operators: Most useful in Android Applications.
                      => Here you don't want to send each character seperately. 
                      Instead you will wait until typing stops and then search.
                      
-    sample() : Emits the latest value at periodic intervals if a new value is available 
+    sample() : Emits the latest available value at periodic intervals if a new value is available.
+               Unlike debounce(), it does not wait for the user to stop producing value. It will start emitting after regular interval.
+               Real-world use case: Imagin a temperature sensor producing readings every 100 ms,
+               but your application doesn't need to update the UI for every reading. So instead you want to dispaly the latest
+               temperature every second.
+               
 
     debounce()                    Vs     sample()
     ---------------------------   --    -------------------------------- 
