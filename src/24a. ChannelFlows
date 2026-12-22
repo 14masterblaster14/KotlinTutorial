@@ -466,6 +466,9 @@ E) Time Based Operators: Most useful in Android Applications.
      collectLatest() : It immediately Cancels the previous collection block when a new value arrives.
                        It stops processing current value immediately when a newer value arrives and start processing new value unlike conflate().
                        Real-world use: Rendering the latest search results without finishing outdated UI updates.
+
+     # Conflate() = Skip waiting value
+     # collectLatest() = Cancel ongoing work
                        
 G) Exception Handling Operators:
 
