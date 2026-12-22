@@ -644,15 +644,19 @@ J) State and Shared Flow Operators :
            # O/P : 3 4 
 
            flow {
-               repeat(5) {
-                   emit(it)
-                   delay(100)
-               }
+               emit(1)
+               delay(100)
+               emit(2)
+               delay(100)
+               emit(3)
+               delay(500)
+               emit(4)
+               delay(500)
            }
-           .sample(250)
-           .collect { println(it)}
+           .sample(300)
+           .collect { println(it) }
 
-           # O/P : 1 2
+           # O/P : 3 4
 
        **    Flow Execution Operators: flowOn(), buffer(), conflate(), collectLatest() 
 
