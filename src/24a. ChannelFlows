@@ -746,7 +746,7 @@ J) State and Shared Flow Operators :
                 Started 5
                 Completed 5 // Only final value finishes processing as every earlier processing task got cancelled.
 
-     ** Exception Handling Operators: catch(), retry()
+     ** Exception Handling Operators: catch(), retry(), retryWhen()
 
        flow {
            emit(1)
@@ -766,9 +766,7 @@ J) State and Shared Flow Operators :
        var attempts = 0
        flow {
            attempts++
-           
            println("Attempt: $attempt")
-           
            if(attempts < 3) {
                throw RuntimeException(" Failed")
            }
@@ -790,12 +788,43 @@ J) State and Shared Flow Operators :
                Attempt 3
                Success // Here retry(2) allows two retries after the initial attempt
 
-           Case 1:    
+           Case 2: If all retry attempts failed for flow <in absence of  emit("Success")>   
                Attempt 1
                Attempt 2
                Attempt 3
                Final error: Server Error
 
+       var attempts = 0
+       flow {
+           attempts++
+           println("API Attempt: $attempt")
+           if(attempts < 3) {
+               throw RuntimeException(" Failed")
+           }
+           emit("API Success")
+       }
+       .retryWhen { cause, retryAttempt ->
+           println("Error: ${cause.message}) 
+           if(retryAttempt < 3) { // or can check particular errorcode as well
+               delay(1000)
+               true
+           } else { 
+               false 
+           }
+        }
+       .collect {
+           println(it)
+       }
+
+    # O/P : 
+           API Attempt: 1
+           Error : Network Error
+           (Wait 1 sec)
+           API Attempt: 2
+           Error : Network Error
+           (Wait 1 sec)
+           API Attempt: 3
+           API Success
                
      **   Terminal Operators : first(),  last(), count(), single(), toList(), toSet(), reduce(), fold()
 
