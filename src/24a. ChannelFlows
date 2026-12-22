@@ -667,7 +667,7 @@ J) State and Shared Flow Operators :
            # O/P : 3 4
 
        **    Flow Execution Operators: flowOn(), buffer(), conflate(), collectLatest() 
-
+               
            flow {
                emit(1)
                emit(2)
@@ -677,7 +677,9 @@ J) State and Shared Flow Operators :
            .collect{ println(it)}
            
            # Here flow creation and map() run in IO dispatcher and collect runs in the collectors coroutine context
-             
+
+            Fast Producer & Slow collector : buffer(), conflate(), collectLatest()
+
             flow {
                 repeat(3) {
                     delay(100)
@@ -691,21 +693,23 @@ J) State and Shared Flow Operators :
             }
 
             # O/P : 1 2 3  // Here each value takes 100ms to produce but collector takes 1000ms to process it.
-                              So with buffer it will take approx 3.1 sec while w/o buffer it will take 3.3 sec.
-
+            So with buffer it will take approx 3.1 sec while w/o buffer it will take 3.3 sec.
+                                          
             flow {
-                repeat(5) {
-                    emit(it)
+                repeat(5) { index ->
                     delay(100)
+                    emit(index + 1)
                 }
             }
             .conflate()
-            .collect {
-                delay(300)
-                println(it)
+            .collect { value ->
+                delay(1000)
+                println(value)
             }
 
-            # O/P : 0 2 4
+            # O/P : 1 5 // Here @100ms Producer emit 1 and consumer starts processing it, but @200ms producer emit 2 
+            collector is still busy so 2 becomes latest pending. @300ms 3 emits...@500ms 5 emits but still collector busy
+            processing 1 only and @1100ms collector finishes 1. So the latest pending is 5 so it will process 5.
 
             flow {
                 emit(1)
