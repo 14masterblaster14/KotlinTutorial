@@ -679,16 +679,17 @@ J) State and Shared Flow Operators :
             flow {
                 repeat(3) {
                     delay(100)
-                    emit(it)
+                    emit(it + 1)
                 }
             }
             .buffer()
-            .collect {
-                delay(300)
-                println(it)
+            .collect { value ->
+                delay(1000)
+                println(value)
             }
 
-            # O/P : 0 1 2
+            # O/P : 1 2 3  // Here each value takes 100ms to produce but collector takes 1000ms to process it.
+                              So with buffer it will take approx 3.1 sec while w/o buffer it will take 3.3 sec.
 
             flow {
                 repeat(5) {
