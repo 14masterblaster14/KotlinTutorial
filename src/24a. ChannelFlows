@@ -446,13 +446,19 @@ E) Time Based Operators: Most useful in Android Applications.
 
      flowOn() :    Changes the coroutine context of upstream Flow operations
                    Real-world use: Running upstream DB /file operations on IO dispatcher
+                   
      buffer() :    Allows the producer and collector to work concurrently.
                    It buffers values to handle backpressure.
                    Without buffering , the producer normally waits for the collector to process each emitted value.
                    With buffering, the producer can continue emitting while the collector processes earlier values.
+                   It does not make the collector faster, instead it allows production and collection to overlap.
+                   By default buffer() does not intentionally discrad any values. 
+                   If it's capacity fills, the producer suspends untill space becomes available.
+                   
      conflate() :  Skips the intermediate values when the collector is slow.
                    The collector receives the most recent available value instead of processing every intermediate value
                    Real-world use: Updating a UI with rapidly changing progress values.
+                   
      collectLatest() : Cancels the previous collection block when a new value arrives.
                        Real-world use: Rendering the latest search results without finishing outdated UI updates.
                        
