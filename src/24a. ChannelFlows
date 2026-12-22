@@ -460,8 +460,11 @@ E) Time Based Operators: Most useful in Android Applications.
      conflate() :  Skips the intermediate values when the collector is slow.
                    The collector receives the most recent available value instead of processing every intermediate value
                    Real-world use: Updating a UI with rapidly changing progress values.
+                   It does not cancel the value currently being processed. It allows collector to finish processing current value 
+                   and then attend latest available value.
                    
-     collectLatest() : Cancels the previous collection block when a new value arrives.
+     collectLatest() : It immediately Cancels the previous collection block when a new value arrives.
+                       It stops processing current value immediately when a newer value arrives and start processing new value unlike conflate().
                        Real-world use: Rendering the latest search results without finishing outdated UI updates.
                        
 G) Exception Handling Operators:
