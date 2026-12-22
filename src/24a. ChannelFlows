@@ -762,18 +762,37 @@ J) State and Shared Flow Operators :
        var attempts = 0
        flow {
            attempts++
+           
+           println("Attempt: $attempt")
+           
            if(attempts < 3) {
-           throw RuntimeException(" Failed")
+               throw RuntimeException(" Failed")
            }
            emit("Success")
        }
        .retry(2)
+       .catch { exception ->
+           // If all retry attempts failed for flow <in absence of  emit("Success")>
+           println("Final error: ${exception.message}) 
+       }
        .collect {
            println(it)
        }
 
-       # O/P : Success // Here retry(2) allows two retries after the initial attempt
+       # O/P : 
+           Case 1:
+               Attempt 1
+               Attempt 2
+               Attempt 3
+               Success // Here retry(2) allows two retries after the initial attempt
 
+           Case 1:    
+               Attempt 1
+               Attempt 2
+               Attempt 3
+               Final error: Server Error
+
+               
      **   Terminal Operators : first(),  last(), count(), single(), toList(), toSet(), reduce(), fold()
 
         val result = flowOf(10,20,30,40,50,60).first()    //10
