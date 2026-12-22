@@ -715,19 +715,24 @@ J) State and Shared Flow Operators :
             processing 1 only and @1100ms collector finishes 1. So the latest pending is 5 so it will process 5.
 
             flow {
-                emit(1)
-                delay(100)
-                emit(2)
-                delay(100)
-                emit(3)
+                repeat(5) { index ->
+                    delay(100)
+                    emit(index + 1)
                 }
             }
-            .collectLatest {
-                delay(300)
-                println(it)
+            .collectLatest { value ->
+                println("Started $value")
+                delay(1000)
+                println("Completed $value")
             }
-
-            # O/P : 1 3
+            
+            # O/P : 
+                Started 1
+                Started 2
+                Started 3
+                Started 4
+                Started 5
+                Completed 5 // Only final value finishes processing as every earlier processing task got cancelled.
 
      ** Exception Handling Operators: catch(), retry()
 
