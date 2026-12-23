@@ -14,6 +14,10 @@ Lambda Expression – A function without name is called anonymous function.
 					// without type annotation in lambda expression
 					val sum2:(Int,Int) -> Int = { a, b -> a + b}
 
+					// Single parameter
+					val singleParam: (Int) -> Int = { x -> x+x}
+					val simplifiedSingleParam: (Int) -> Int = { it + it}
+
 					// multiline lambda
 					val multilineLambda = {
 				 // val multilineLambda: () -> String = { // Internally
