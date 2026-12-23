@@ -1,5 +1,5 @@
 
-
+/**
 Higher-order functions :
 						A higher-order function is a function that takes functions as parameters or returns a function.
 						Instead of Integer, String or Array as a parameter to function, we will pass anonymous function or lambdas. 
@@ -9,8 +9,9 @@ Higher-order functions :
 						There are two types of lambda expression which can be passed- 
 								- Lambda expression which return Unit
 								- Lambda expression which return any of the value integer,string etc
-								
-		Lambda expression which return Unit:
+**/								
+
+##	Lambda expression which return Unit:
 				
 				 // lambda expression
 					var lambda = {println("Sachin is the best Batsman in the World") }
@@ -23,7 +24,8 @@ Higher-order functions :
 						higherfunc(lambda)                 // passing lambda as parameter
 					}										// Sachin is the best Batsman in the World
 					
-		Lambda expression which returns Integer value:			
+##		Lambda expression which returns Integer value:		
+
 				// lambda expression
 					var lambda = {a: Int , b: Int -> a + b }
 				// higher order function
@@ -39,7 +41,7 @@ Higher-order functions :
 					
 					
 					
-	Passing function as a parameter to Higher-Order function –
+##	Passing function as a parameter to Higher-Order function –
 						There are two types of functions which can be passed- 
 								- function which return Unit
 								- function which return any of the value integer, string etc	
@@ -62,7 +64,7 @@ Higher-order functions :
 				
 				
 				
-		Lambda function which returns integer value:-		
+##		Lambda function which returns integer value:-		
 		
 						 // regular function definition
 				fun add(a: Int, b: Int): Int{
@@ -84,7 +86,7 @@ Higher-order functions :
 				
 				
 				
-	Returning a function from Higher-Order function:
+##	Returning a function from Higher-Order function:
 
 
 				// function declaration
@@ -105,7 +107,7 @@ Higher-order functions :
 			
 			
 			
-
+/**
 Inline Function : 
 
 				higher-order functions or lambda expressions, all stored as an object so memory allocation, for both function objects and classes, and virtual calls might introduce runtime overhead. 
@@ -116,7 +118,8 @@ Inline Function :
 					  So basically inline can be used when we wish to reduce memory overhead. 
 					  But inline also increases the resulting bytecode. 
 					  Which is why, inline usage should be avoided with large functions or accessors with large code logic.
-				
+**/				
+			
 			fun higherfunc( str : String, mycall :(String)-> Unit) {
 				// inovkes the print() by passing the string str
 				mycall(str)
