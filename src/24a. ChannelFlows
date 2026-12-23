@@ -861,7 +861,9 @@ J) State and Shared Flow Operators :
          println(sum)    // 15
 
     ** State and Shared Flow Operators : stateIn(), shareIn()
-         
+
+     (a) stateIn():
+     
        val stateFlow = flowOf(1,2,3)
                            .stateIn(
                            scope   = scope, 
@@ -871,6 +873,45 @@ J) State and Shared Flow Operators :
        stateFlow.collect { println(it) }                    
 
        # O/P : 1 2 3
+
+       val numFlow = flow {
+                println("Flow Started") 
+                emit(10)
+                delay(1000)
+                emit(20)
+                delay(1000)
+                emit(30)
+       }
+
+       val stateFlow = numFlow.stateIn(
+                       scope = this,
+                       started = SharingStarted.Eagerly,
+                       initialValue = 0
+                       )
+                       
+       println ("Initial Value: ${stateFlow.value}")
+
+       launch {
+           stateFlow.collect {
+              println("Collector1: $it") 
+           }
+       }
+
+       launch {
+           delay(1500)
+           println("Collector2 Current: ${stateFlow.value}")
+       }
+
+       delay(2500)
+
+       # O/P : 
+           Initial Value: 0
+           Flow Started
+           Collector1: 0
+           Collector1: 10
+           Collector1: 20
+           Collector2 Current: 20
+           Collector1: 30
 
        val sharedFlow = flowOf(1, 2, 3)
                             .shareIn(scope, SharingStarted.Eagerly)
