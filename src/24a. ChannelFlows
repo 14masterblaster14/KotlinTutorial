@@ -502,6 +502,15 @@ J) State and Shared Flow Operators :
                     Always holds one current state(.value)
                     Requires an initial value (e.g. UserUiState.Loading).
                     Real-world use: UI State in ViewModels.
+                    syntax:
+                        flow.stateIn(
+                            scope = viewModelScope,
+                            started = SharingStarted.WhileSubscribed(5000),
+                            initialValue = 0
+                            )
+            where, scope = CoroutineScope responsible for sharing
+                   started = Determines when upstreamcollection starts and stops
+                   initialValue = Value available before first upstream emission.
                     
         shareIn() : Converts a cold Flow<T> into a hot SharedFlow<T>
                     Does not require an initial value.
@@ -854,7 +863,11 @@ J) State and Shared Flow Operators :
     ** State and Shared Flow Operators : stateIn(), shareIn()
          
        val stateFlow = flowOf(1,2,3)
-                           .stateIn(scope, SharingStarted.Lazily, 0)
+                           .stateIn(
+                           scope   = scope, 
+                           started = SharingStarted.Lazily, 
+                           initialValue = 0
+                           )
        stateFlow.collect { println(it) }                    
 
        # O/P : 1 2 3
