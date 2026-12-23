@@ -1,6 +1,6 @@
 
 /**
-Higher-order functions :
+	Higher-order functions :
 						A higher-order function is a function that takes functions as parameters or returns a function.
 						Instead of Integer, String or Array as a parameter to function, we will pass anonymous function or lambdas. 
 						Frequently, lambdas are passed as parameter in Kotlin functions for the convenience. 
@@ -9,8 +9,33 @@ Higher-order functions :
 						There are two types of lambda expression which can be passed- 
 								- Lambda expression which return Unit
 								- Lambda expression which return any of the value integer,string etc
-**/								
+**/				
 
+## Normal Functions:
+
+	fun sum (a:Int, b:Int): Int {
+		return a + b
+	}
+	
+	sum(2,3)	// Normal Function calling
+
+	var myFun = ::sum	// Storing function in variable
+
+	var myFun : (a: Int, b: Int) -> Int = :: sum // Internally function type
+
+	myFun(3,4) // so indirectly calling sum()
+	
+
+## Higher-order functions :
+	
+	fun calculator (a: Int, b: Int, ops: (Int,Int) -> Int) {  // Passing fun (signature) as an argument
+		val result = ops(a,b)
+		println(result)
+	}
+
+	calculator (4,5, ::sum) // Calling HOF
+
+	
 ##	Lambda expression which return Unit:
 				
 				 // lambda expression
@@ -24,7 +49,7 @@ Higher-order functions :
 						higherfunc(lambda)                 // passing lambda as parameter
 					}										// Sachin is the best Batsman in the World
 					
-##		Lambda expression which returns Integer value:		
+##	Lambda expression which returns Integer value:		
 
 				// lambda expression
 					var lambda = {a: Int , b: Int -> a + b }
