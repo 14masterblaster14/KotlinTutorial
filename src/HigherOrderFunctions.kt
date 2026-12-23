@@ -35,6 +35,8 @@
 
 	calculator (4,5, ::sum) // Calling HOF
 
+	calculator (4,5,{a,b -> a + b}) // Same with lambada
+	calculator (4,5) {a,b -> a + b} // Same with simplified lambada
 	
 ##	Lambda expression which return Unit:
 				
