@@ -509,7 +509,29 @@ J) State and Shared Flow Operators :
                             initialValue = 0
                             )
             where, scope = CoroutineScope responsible for sharing
-                   started = Determines when upstreamcollection starts and stops
+            
+                   started = Determines when upstream collection starts and stops fetching data
+                   
+                     (a) SharingStarted.Eagerly - Starts Now, Never Stop
+                         - starts collecting upstream data immediately when stateIn() evaluated even if nobody is 
+                           observing the StateFlow and keeps running as long as the parent CoroutineScope is alive.
+                         - Bad for ViewModels as it wastes network & battery if user navigates away/hide app
+                         - Good for App-wide singletons like background services or application-scoped data streams
+                           that must run constantly.
+                           
+                     (b) SharingStarted.Lazily - Starts on 1st Viewer, Never Stop
+                         - Starts collecting the upstream flow only when the first subscriber appears and 
+                           does not stop upsteram collection when subscribers disappear.
+                         - Choose it when you want to delay the initial start but keep collection active afterward.  
+                         
+                     (c) SharingStarted.WhileSubscribed() - Starts on 1st Viewer, Stops on last viewer 
+                         - The Android Most Important and useful in ViewModels 
+                         - Starts collecting when first subscriber connects and 
+                           Stops/Pause when last subscriber disconnects with optional timeout, by default it disconnects immediately.
+                           e.g. SharingStarted.WhileSubscribed( stopTimeoutMillis = 5000, replayExpirationMillis = ) 
+                           stopTimeoutMillis (default 0): when last subscriber disconnects then wait for 5000ms before stopping upstream collection.
+                           replayExpirationMillis (default LONG.MAX_VALUE) : how long to keep cached state before resetting to initialValue after upstream stopping.
+                     
                    initialValue = Value available before first upstream emission.
                     
         shareIn() : Converts a cold Flow<T> into a hot SharedFlow<T>
