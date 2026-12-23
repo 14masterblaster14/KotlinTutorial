@@ -497,8 +497,16 @@ I) Terminal Operators :
         fold()   : Accumulates values starting with initial value
 
 J) State and Shared Flow Operators :
-        stateIn() : Converts a cold Flow into a hot StateFlow
-        shareIn() : Converts a cold Flow into a hot SharedFlow
+
+        stateIn() : Converts a cold Flow<T> into a hot StateFlow<T>
+                    Always holds one current state(.value)
+                    Requires an initial value (e.g. UserUiState.Loading).
+                    Real-world use: UI State in ViewModels.
+                    
+        shareIn() : Converts a cold Flow<T> into a hot SharedFlow<T>
+                    Does not require an initial value.
+                    Configurable reply : can replay 0,1, or N past items to new subscribers.
+                    Real-world use: Event Streams e.g. chat messages, location updates, multi-screen notifications.
      
 ###
     *** Most important Flow Operators used in Android Development :
