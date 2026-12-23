@@ -538,7 +538,17 @@ J) State and Shared Flow Operators :
                     Does not require an initial value.
                     Configurable reply : can replay 0,1, or N past items to new subscribers.
                     Real-world use: Event Streams e.g. chat messages, location updates, multi-screen notifications.
-     
+                    syntax:
+                        flow.stateIn(
+                            scope = viewModelScope,
+                            started = SharingStarted.WhileSubscribed(5000),
+                            replay = 0
+                            )
+                    where, scope = CoroutineScope responsible for sharing
+                    started = Determines when upstream collection starts and stops fetching data
+                    replay = Number of previous emissions replayed to new collectors.
+                   
+                            
 ###
     *** Most important Flow Operators used in Android Development :
         map() , filter(), combine(), flatmapLatest(), debounce(), distinctUntilChanged(), collectLatest(), catch(), flowOn(), stateIn().
