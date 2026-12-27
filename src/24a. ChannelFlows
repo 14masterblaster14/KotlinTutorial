@@ -607,10 +607,26 @@ J) State and Shared Flow Operators :
          Here final 1 is emitted because it differs from the preceding 3.
          Real-world use case: Avoiding unnecessary UI updates when a value hasn't changed.
 
-    ** Combining Operators: zip() , combine()
+    ** Combining Operators: zip() , combine(), merge()
     
-         val flow1 = flowOf(1,2,3,4)
-         val flow2 = flowOf("A","B","C")
+         val flow1 = flow{
+            emit(1)
+            delay(1000)
+            emit(2)
+            delay(1000)
+            emit(3)
+            delay(1000)
+            emit(4)
+            }
+
+        val flow2 = flow{
+            delay(2000)
+            emit("A")
+            delay(2000)
+            emit("B")
+            delay(2000)
+            emit("C")
+            }   
          
          flow1.zip(flow2) { number, letter ->
              "$number -> $letter"
@@ -645,12 +661,34 @@ J) State and Shared Flow Operators :
                  println(it)
              }   
              
-        combine O/P : 
+      # combine O/P : 
           1 A
           2 A
           2 B
           3 B
           3 C
+
+        val flow5 = flow{
+            delay(1000)
+            emit(A)
+            delay(1000)
+            emit(B)
+            delay(1000)
+            emit(C)
+            }
+
+        val flow6 = flow{
+            delay(1500)
+            emit(X)
+            delay(1500)
+            emit(Y)
+            delay(1500)
+            emit(Z)
+            } 
+
+        merge(flow5, flow6).collect { println(it) }
+        
+     # merge O/P :  A X B C Y Z      
 
      **  Flattening Operators: flatMapConcat(), flatMapMerge(), flatMapLatest() : are useful when each emitted value creates another Flow.
 
