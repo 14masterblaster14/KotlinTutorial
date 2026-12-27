@@ -392,16 +392,31 @@ C) Combining Operators:
   zip() :   Combines values from two flows pair by pair. 
             It waits for matching values from both flows    
             If one flow has fewer element then only available pairs are emitted.
-            
+           e.g.
+               Flow A: ---A1-------A2-------A3--->
+               Flow B: ------B1-------B2--------->
+               zip(A, B): ------(A1,B1)--(A2,B2)----> (A3 is ignored because B has no 3rd item!)            
               
-  combine() :   Combines the latest values from multiple flows at every emitted values from all flows. 
-                Combining username and password validation states to enable a login button
-                 
-      Zip()                        Vs     Combine
-      ---------------------------- --    ----------------------------------
-      Combines values pair by pair        Combines latest available values
-      Waits for matching elements         Reacts when either flow updates
-      Useful for paired data              Useful for reactive UI state
+  combine() : Combines the latest values from multiple flows at every emitted values from all flows. 
+              Combining username and password validation states to enable a login button
+           e.g.
+               Flow A: ---A1-------A2-------------A3--->
+               Flow B: ------B1-------B2---------------->
+               combine(A, B): --(A1,B1)--(A2,B1)--(A2,B2)--(A3,B2)-->
+
+  merge() :  It does not transform or pair value together like zip and combine
+             Merges multiple Flow<T> streams os the same type into a single Flow<T>
+             Emits items in real-time as they arrive from any flow.
+             e.g.
+                 Flow A: ---A1-------A2---------->
+                 Flow B: ------B1-------B2------->
+                 merge(A, B): ---A1---B1---A2---B2--->
+                    
+      Zip()                        Vs  Combine                                 Vs  merge
+      ---------------------------- --  --------------------------------------  --  ---------------------- 
+      Combines values pair by pair     Combines latest available values pairs      Combine but doesn't pair  
+      Waits for matching elements      Reacts when either flow updates             emits immediately when any available
+      Useful for paired data           seful for reactive UI state
               
 D) Flattening Operators: are useful when each emitted value creates another Flow.
 
