@@ -5,50 +5,82 @@ Interview Prep
 
 
 1> Clean Architecture:
-===================
+======================
+	Software Design Prociples are set of guidelines and best practices that help developers at high level to create software that is 
+		- Robust
+		- Scalable
+		- Maintainable
+		- Easy to understand
+	e.g.
+		- SOLID
+		- DRY (Do Not Repeat Yourself - avoid duplicate)
+		- YAGNI (You Are Not Gonig to Need It - don't think and plan which you don't need as of now)
+		- SoC (Separation of Concerns - separate your code like UI, Business Logic, Data Storage etc)
+		- Encapsulation what varies (separate the things which you are expeting to change)
+		- Cohesion (put all related things in one module so it will have one common reason to change - should be Highly Cohesive)
+		- Coupling ( how your modules are coupled, should be Loosly Coupled)
 
 SOLID PINCIPLES: <Refer : https://medium.com/android-news/android-development-the-solid-principles-3b5779b105d2>
 ===============
-		- 	Single Responsibility 	: One class should have only one responsibility. If two reasons to change then split it into two classes.
+		- 	Single Responsibility 	: One class should have only one responsibility i.e. it should have only one reason to change. 
+									  If two reasons to change then split it into two classes.
 										e.g. 
-										1) When we implement MVVM Clean architecture :
-											Activity/Composable - Render UI and forward user actions
-											ViewModel 			- Manage Screen state and presentation behaviour
-											Usecase				- Represent an application operation or business rule 
-											Repository			- Provide access to data 
+										(1) When we implement MVVM Clean architecture :
+											Activity/Composable - Render UI and forward user actions (Login Fragment)
+											ViewModel 			- Manage Screen state and presentation behaviour (Login ViewModel)
+											Usecase				- Represent an application operation or business rule (Login UseCase)
+											Repository			- Provide access to data (Login Repository)
+											API					- Gives a API call (Login API)
 											Data source			- Communicate with a particular API or Database
 											
-										2) adapter of Recyclerview should be responsible for taking the data from the data set and adapts it to a view.
+										(2) adapter of Recyclerview should be responsible for taking the data from the data set and adapts it to a view.
 										If adapter’s onBindViewHolder method is not only mapping object to the view, but if is also performing data formatting as well. 
 										Then this violates the Single Responsibility Principle. 
 										The adapter should only be responsible for adapting an order object to its view representation. 
 										The onBindViewHolder is performing extra duties that it should not be. 
 		
-		-	Open-closed				: Components ( i.e. Software entities like classes, modules, functions, etc…) should be open for extension, but closed for modification
+		-	Open-closed				: Components (i.e. Software entities like classes, modules, functions, etc…) should be open for extension, but closed for modification
+									  so that i won't disturb existing tested code/ functionality. 
 										e.g.
-											Extention Functions, Sealed Classes etc.
+											Extention Functions, we can achieve this through polymorphism and interfaces or abstract classes etc.
 											
 		-	Liskov substitution		: Low level classes can be substituted without affecting higher levels i.e. Child classes should never break the parent class’ type definitions.
+									  It means Objects of a superclass should be replaceable with objects of its subclasses without altering the desirable properties of program.
 									  It can be achieved by using abstract classes and Interfaces.
 										e.g.
-											Inheritace, overriding
-											In Repository pattern we define the Repository interface which we implement in Reository.
+											(1) Inheritace, overriding
+											(2) In Repository pattern we define the Repository interface which we implement in ReositoryImplementation and can while testing we can create fake repository.
+											So both implementations should follow the same contract so that the use case continues working correctly.
 											
-		-	Interface Segregation	: Many specific interfaces are better than one generic interface. 
+		-	Interface Segregation	: Clients should not be forced to depend on methods or implement the methods which they do not use.
+									  Many smaller, specific and focus interfaces are better than one generic large interface. 
 									  Interface should only expose the methods that dependent class need and not more than that.
 									  e.g.
-										  If Clicklistener Interface has onclick, onLongClick, onTouch, onSwipe etc. methods then it will force to implement all methods irresptive of you use it or not.
+										  (1) If Clicklistener Interface has onclick, onLongClick, onTouch, onSwipe etc. methods then it will force to implement all methods irresptive of you use it or not.
 										  So we should break this interface into 4 indivudual interfaces.
+										  (2) If UserRepository has getUser(), saveUser(), deleteUser() then even for fetching users it needs to implemnt other methods.
+										  So we should break it into UserReader for getUser() and UserWriter for saveUser(), deleteUser().
 		
-		-	Dependency Inversion	: High-level modules should not depend on low-level modules. Both should depend on abstractions.
+		-	Dependency Inversion	: High-level modules should not directly depend on low-level modules. Both should depend on abstractions.
 									  Abstractions should not depend upon details. Details should depend upon abstractions.
 									  Concrete classes depends on abstract classes and not the other way around.
-									  e.g. Domain layer use cases are not depending upon VM.
+									  e.g. 
+									  	(1) Our ViewModel or Use Case should not depend directly on specific Retrofilt, Room or repository implementation.
+										Data Layer : 
+													class UserRepositoryImpl (private val api: UserApi) : UserRepository { } 
+													class GetUserUseCase (private val repository: UserRepository) { }
+											Here Use Case depends on UserRepository interface and not on UserRepositoryImpl
+										Domain Layer : interface UserRepository { }	
+									    Presentation Layer: class UserViewModel (private val getUserUseCase: GetUserUseCase) : ViewModel() { }	
+										So our derection becomes : ViewModel -> Use Case -> UserRepository Interface
+										The data layer repository Implementation also depends on that interface.
+										The domain layer does not need to know whether the implementation uses Retrofit, Room or another data source.
+										So DIP is implemented by making Use case depend on repository interfaces rather than concrete implementations.
+										And Hilt helps to inject teh implementations at runtime improving testability and flexibility.
 
+2> MVP Vs MVVM Architectures : <Refre Image MVP_Vs_MVVM.jpg>
 
-2> MVP Vs MVVM : <Refre Image MVP_Vs_MVVM.jpg>
-
-3> Design Patterns in Android: 
+3> Design Patterns in Android: Thes are context specific, repeatable solutions to common software design problems often used to implement Software Design Prociples effectively.
 
 		a)	Creational patterns: How you create objects. “When I need a particularly complex object, how do I get an instance of it?” 
 									- Builder				: It simplifies the creation of objects and lets you specify required components step-by-step e.g AlertDialog.Builder , Retrofit.Builder
