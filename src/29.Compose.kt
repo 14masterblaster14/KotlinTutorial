@@ -74,8 +74,9 @@
     Can return values                                  Can also return values (*2)
     Not automatically tracked for UI recomposition     Can participate in recomposition
     Used for business logic, calculations, etc         Primarily used to describe UI
-    Can't call Composable function                     Can call normal kotlin function (*3)
-
+    Can't call Composable function (Not w/o            Can call normal kotlin function (*3)
+    entering a composable context)
+       
   Note:
   -----
     *1      : APIs such as setContent establish that composable context and allows composable functions to be called from their composable lambdas.
@@ -103,7 +104,7 @@
     - Recomposition is the process by which Compose re-executes affected composable functions 
       when their observed state changes so that UI can reflect teh latest state.
     - It does not mean the entire screen is recreated.
-    - It will skip unaffectedcomposables and update only necessary portions.
+    - It will skip unaffected composables and update only necessary portions.
     - Recomposition is not the same as redrawing the screen
 
 #  Composition                                         Vs  Recomposition
@@ -115,7 +116,7 @@
    Creates composition groups                              Reuses and updates existing groups where possible
 
 # Lazy Lists & Item Keys : 
-    - Always use key in LazyColumn or LazyRow! 
+    - Always use key in LazyColumn or LazyRow! and even in list
     - Without a key, inserting an item at the top of a list forces Compose to re-render every single item in the list.
 
     LazyColumn {
@@ -126,6 +127,8 @@
         UserRow(user)
       }
     }
+
+    
     
 # remember vs rememberSaveable :
     - remember { mutableStateOf(...) }: 
@@ -260,6 +263,9 @@ Answer:
 Q7: What is "Unidirectional Data Flow" (UDF) in Compose vs XML?
 Answer: In XML, views hold internal state (EditText stores its text, CheckBox stores its checked state), leading to state synchronization bugs. 
 In Compose, state flows down from the ViewModel into the Composable, and events flow up (UI triggers callbacks, ViewModel updates state, Compose recomposes).
+
+Q8: What is the purpose of key()
+Answer: To provide stable identity for composable groups, particularly when dynamic items move.
 
 
 
