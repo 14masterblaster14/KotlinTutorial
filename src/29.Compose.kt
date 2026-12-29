@@ -90,14 +90,14 @@
             Box(
                 modifier = Modifier
                 .padding(16.dp)   // 1. Applies padding first
-                .clickable { }    // 2. Click target is the smaller inner area
+                .clickable { }    // 2. Click target is the smaller inner area i.e outer padding is outside the clickable area.
               )
 
         // Example B: Click area EXCLUDES padding
           Box(
               modifier = Modifier
               .clickable { }    // 1. Click target covers whole Box
-              .padding(16.dp)   // 2. Padding applied inside
+              .padding(16.dp)   // 2. Padding applied inside i.e clickable area includes the padding.
             )
             
 # Recomposition :
