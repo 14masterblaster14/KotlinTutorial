@@ -210,7 +210,7 @@ Q: Can ComponentActivity use xml layouts?
     
     So there are 4 Core Effect Handlers API & 4 State & Flow Bridge APIs.
     
- A) Compose Side-Effect APIs :
+ A) Compose Side-Effect APIs : LaunchedEffect, rememberCoroutineScope, DisposableEffect, SideEffect
                   ┌───────────────────────────────┐
                   │    Compose Side-Effect APIs   │
                   └───────────────┬───────────────┘
@@ -249,7 +249,7 @@ Q: Can ComponentActivity use xml layouts?
           }
         }      
         
-B) State & Flow Bridge APIs :
+B) State & Flow Bridge APIs : produceState, derivedStateOf, snapshotFlow, rememberUpdatedState
 
 # The 3 Phases of Compose & Custom Layouts :
       Compose transforms data into UI pixels through 3 Phases.
