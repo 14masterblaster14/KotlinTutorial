@@ -207,7 +207,10 @@ Q: Can ComponentActivity use xml layouts?
 
 # Side-Effects & Lifecycle :
     - A Side-Effect is any change to the state of the app that happens outside the scope of a composable function.
-
+    
+    So there are 4 Core Effect Handlers API & 4 State & Flow Bridge APIs.
+    
+ A) Compose Side-Effect APIs :
                   ┌───────────────────────────────┐
                   │    Compose Side-Effect APIs   │
                   └───────────────┬───────────────┘
@@ -245,6 +248,8 @@ Q: Can ComponentActivity use xml layouts?
             lifecycleOwner.lifecycle.removeObserver(observer) // Cleanup!
           }
         }      
+        
+B) State & Flow Bridge APIs :
 
 # The 3 Phases of Compose & Custom Layouts :
       Compose transforms data into UI pixels through 3 Phases.
