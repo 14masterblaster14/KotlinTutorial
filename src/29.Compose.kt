@@ -13,14 +13,44 @@
        UI is a pure function of State.
 
 ##  
-    XML-based UI                        Vs  Jetpack Compose
-    ----------------------------------- --  -------------------------------
-    Primarily imperative updates            Declarative UI
-    Layouts defined in XML                  UI defined in Kotlin
-    Uses View hierarchy                     Uses composition
-    UI updates often performed manually     Observable state drives updates
-    RecyclerView for large list             LazyColumn/ LazyRow
-    View Binding or findViewById            Direct composable calls
+    XML-based UI                        Vs     Jetpack Compose
+    ----------------------------------- --     -------------------------------
+    Primarily imperative updates               Declarative UI
+    Layouts defined in XML                     UI defined in Kotlin
+    Uses View hierarchy                        Uses composition
+    UI updates often performed manually        Observable state drives updates
+    RecyclerView for large list                LazyColumn/ LazyRow
+    View Binding or findViewById               Direct composable calls
+    Prefered MainActivity: AppCompatActivity   Prefered MainActivity: ComponentActivity
+    with setContentView()                      with setContent()
+    
+    Inheritance chain:
+       Activity
+        └── ComponentActivity           (androidx.activity)
+             └── FragmentActivity       (androidx.fragment)
+                  └── AppCompatActivity (androidx.appcompat)
+
+    
+      Aspect	            ComponentActivity	                                          AppCompatActivity
+      ------------------   -------------------------------------------------------     ----------------------------------------------------------
+      Core role	         Modern base activity for Jetpack components and Compose	   View-system compatibility wrapper
+      ------------------
+      Built-in plumbing	   Lifecycle, ViewModel store, saved state,                    Everything from ComponentActivity + FragmentActivity 
+                           Activity Result APIs, and setContent {} support	            + AppCompat/action-bar support
+      ------------------                     
+      Footprint	         Smaller dependency surface                                  Heavier transitive footprint; 
+                           (no AppCompat/Fragment required for Compose-only screens)	dropping unused AppCompat/Fragment dependencies can trim APK size
+      ------------------                     
+      Themes & views	      Best when styling lives in Compose/Material 3	            Needed for legacy XML Theme.AppCompat / ActionBar / Toolbar and View-based styling
+               
+Q: Can we Use Jetpack Compose with AppCompatActivity?
+   Yes, Jetpack Compose works with both. AppCompatActivity introduces additional functionality and dependencies like Fragmentetc that compose may not need.
+   So for Compose-only application, ComponentActivity	is preferred.
+
+Q: Can ComponentActivity use xml layouts?
+   Yes, however it does not automatically provide AppCompat-specific features such as supportActionBar.
+   Also, if you application requires FragmentManager, you should use FragmentActivity or AppCompatActivity.
+   
 
 ## Interoperability: Mixing XML and Compose
 
