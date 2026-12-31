@@ -15,6 +15,8 @@ Interview Prep
 		- SOLID
 		- DRY (Do Not Repeat Yourself - avoid duplicate)
 		- YAGNI (You Are Not Gonig to Need It - don't think and plan which you don't need as of now)
+		- Favor Composition Over Inheritance (e.g. Compose is composition based and xml based UI used Inheritance 
+		  where every component like Button, TextView have based class as view.)
 		- SoC (Separation of Concerns - separate your code like UI, Business Logic, Data Storage etc)
 		- Encapsulation what varies (separate the things which you are expeting to change)
 		- Cohesion (put all related things in one module so it will have one common reason to change - should be Highly Cohesive)
