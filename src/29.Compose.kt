@@ -976,37 +976,54 @@ G) Side Effects:
    7) snapshotFlow
          Converts reads of Compose snapshot state into a Kotlin Flow. It observes snapshot state read inside its block. It does not automatically convert every ordinary Kotlin variable into an observable Flow. Its block should be read-only.
    
-   Effect Keys
-   Effect keys determine when an effect should restart.
-   Requirement	Example
-   Run while composable remains in composition	LaunchedEffect(Unit)
-   Restart when user changes	LaunchedEffect(userId)
-   Restart when query changes	LaunchedEffect(query)
-   Restart when either value changes	LaunchedEffect(userId, query)
-   Keys should represent the dependencies that determine the effect’s lifecycle. Do not use a constant key when the operation must restart for changing inputs. Also, avoid using unstable or frequently changing keys unnecessarily.
-   Common Side Effect Mistakes
-   1.  API calls directly in composables
-   2.  Wrong LaunchedEffect key
-   3.  Missing cleanup
-   4.  Using SideEffect for network requests
-   5.  Using rememberCoroutineScope for long-running business work
-   Composables should be side-effect free, because they may execute multiple times, be skipped, or have recompositions discarded.
-   Q: Difference between SideEffect and LaunchedEffect?
-   SideEffect executes synchronous work after successful composition and can run after each successful recomposition. LaunchedEffect launches a coroutine when it enters composition and restarts it when its keys change.
-   Q: derivedStateOf vs snapshotFlow
-   Both APIs observe Compose state, but they serve different purposes. derivedStateOf creates observable Compose State derived from other state. snapshotFlow converts snapshot state reads into a Flow so changes can be processed using coroutine-based Flow operators.
-   derivedStateOf	snapshotFlow
-   Produces Compose State	Produces Kotlin Flow
-   Useful for UI decisions	Useful for asynchronous processing
-   Consumed through state reads	Consumed through Flow collection
-   Can reduce unnecessary recomposition	Supports Flow operators
-   Example: show button	Example: scroll analytics
-   Q: How would you handle side effects in a large Compose application?
-   In a production Compose application, I separate business operations from UI-related effects. I use ViewModel and viewModelScope for repository calls and business workflows. I use LaunchedEffect for composition-driven suspend operations, rememberCoroutineScope for UI event-driven coroutines, and DisposableEffect for resources requiring cleanup. For publishing Compose state to external objects, I use SideEffect. I carefully choose effect keys to control cancellation and restarting. I also ensure that transient events and durable UI state are modeled appropriately to avoid duplicate events, missed events, and lifecycle-related bugs.
+   * Effect Keys
+      Effect keys determine when an effect should restart.
+      
+      Requirement	                                 Example
+      Run while composable remains in composition	LaunchedEffect(Unit)
+      Restart when user changes	                  LaunchedEffect(userId)
+      Restart when query changes	                  LaunchedEffect(query)
+      Restart when either value changes	         LaunchedEffect(userId, query)
+      
+      Keys should represent the dependencies that determine the effect’s lifecycle. 
+      Do not use a constant key when the operation must restart for changing inputs. 
+      Also, avoid using unstable or frequently changing keys unnecessarily.
+      
+   * Common Side Effect Mistakes
+      1.  API calls directly in composables
+      2.  Wrong LaunchedEffect key
+      3.  Missing cleanup
+      4.  Using SideEffect for network requests
+      5.  Using rememberCoroutineScope for long-running business work
+      
+   * Composables should be side-effect free, because they may execute multiple times, be skipped, or have recompositions discarded.
    
+*  Q: Difference between SideEffect and LaunchedEffect?
+   SideEffect executes synchronous work after successful composition and can run after each successful recomposition. 
+   LaunchedEffect launches a coroutine when it enters composition and restarts it when its keys change.
    
+*  Q: derivedStateOf vs snapshotFlow
+      - Both APIs observe Compose state, but they serve different purposes. 
+      - derivedStateOf creates observable Compose State derived from other state. 
+      - snapshotFlow converts snapshot state reads into a Flow so changes can be processed using coroutine-based Flow operators.
    
-
+      derivedStateOf	                     Vs snapshotFlow
+      Produces Compose State	               Produces Kotlin Flow
+      Useful for UI decisions	               Useful for asynchronous processing
+      Consumed through state reads	         Consumed through Flow collection
+      Can reduce unnecessary recomposition	Supports Flow operators
+      e.g.: show button	                     e.g.: scroll analytics
+      
+*  Q: How would you handle side effects in a large Compose application?
+   In a production Compose application, 
+   - I separate business operations from UI-related effects. 
+   - I use ViewModel and viewModelScope for repository calls and business workflows. 
+   - I use LaunchedEffect for composition-driven suspend operations, rememberCoroutineScope for UI event-driven coroutines,
+   and DisposableEffect for resources requiring cleanup. 
+   - For publishing Compose state to external objects, I use SideEffect. 
+   - I carefully choose effect keys to control cancellation and restarting. 
+   - I also ensure that transient events and durable UI state are modeled appropriately to avoid duplicate events, 
+   missed events, and lifecycle-related bugs.
 
 # Lazy Lists & Item Keys : 
     - Always use key in LazyColumn or LazyRow! and even in list
@@ -1116,12 +1133,5 @@ In Compose, state flows down from the ViewModel into the Composable, and events 
 
 Q8: What is the purpose of key()
 Answer: To provide stable identity for composable groups, particularly when dynamic items move.
-
-
-
-
-
-
-
 
 */
