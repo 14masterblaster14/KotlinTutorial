@@ -967,14 +967,20 @@ G) Side Effects:
    State & Flow Bridge: rememberUpdatedState, produceState, snapshotFlow, derivedStateOf
    
    5) rememberUpdatedState
-         Allows a long-running effect to access the latest value of a variable or callback without restarting the effect. It is not a side effect but a way to manage state.
+         Allows a long-running effect to access the latest value of a variable or callback without restarting the effect. 
+         It is not a side effect but a way to manage state.
    
    6) produceState
-         Creates Compose State whose value can be updated from a coroutine. It is useful for adapting asynchronous or external data sources into Compose State. If the produced value is equivalent to the existing value under the state’s equality policy, consumers do not need to recompose just because an assignment occurred.
-   Real-world usage: external callback APIs, asynchronous resource loading, legacy data sources, coroutine-based calculations. For ordinary screen data already exposed as StateFlow from a ViewModel, prefer collectAsStateWithLifecycle().
+         Creates Compose State whose value can be updated from a coroutine. 
+         It is useful for adapting asynchronous or external data sources into Compose State. 
+         If the produced value is equivalent to the existing value under the state’s equality policy, 
+         consumers do not need to recompose just because an assignment occurred.
+         Real-world usage: external callback APIs, asynchronous resource loading, legacy data sources, coroutine-based calculations. 
+         For ordinary screen data already exposed as StateFlow from a ViewModel, prefer collectAsStateWithLifecycle().
    
    7) snapshotFlow
-         Converts reads of Compose snapshot state into a Kotlin Flow. It observes snapshot state read inside its block. It does not automatically convert every ordinary Kotlin variable into an observable Flow. Its block should be read-only.
+         Converts reads of Compose snapshot state into a Kotlin Flow. It observes snapshot state read inside its block. 
+         It does not automatically convert every ordinary Kotlin variable into an observable Flow. Its block should be read-only.
    
    * Effect Keys
       Effect keys determine when an effect should restart.
