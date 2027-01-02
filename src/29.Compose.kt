@@ -882,11 +882,11 @@ G) Side Effects:
  (Runs on Composition)  (Runs on User Actions)      (Cleanup Tasks)
  
    1) LaunchedEffect
-         Runs a suspend function tied to the composition lifecycle. 
-         Cancels and restarts if key changes.
-         Launches a coroutine associated with the lifecycle of a composable. 
-         It is useful when we need to execute suspend functions as part of UI-related behavior. 
-         It automatically launches a coroutine when it enters composition and restarts it when its keys change.
+         - Runs a suspend function tied to the composition lifecycle. 
+         - Cancels and restarts if key changes.
+         - Launches a coroutine associated with the lifecycle of a composable. 
+         - It is useful when we need to execute suspend functions as part of UI-related behavior. 
+         - It automatically launches a coroutine when it enters composition and restarts it when its keys change.
       
       // Syntax
       LaunchedEffect(key1) {
@@ -919,11 +919,13 @@ G) Side Effects:
       When the key userId changes, Compose cancels the existing coroutine and launches a new one using the updated key.
       
    2) rememberCoroutineScope
-         Obtains a coroutine scope tied to composition to launch coroutines in response to user gestures (like button clicks).
-         Returns a coroutine scope associated with the current composition location. 
-         We commonly use it to launch coroutines in response to user interactions, such as starting an operation when 
+         - Obtains a coroutine scope tied to composition to launch coroutines in response to user gestures (like button clicks).
+         - Returns a coroutine scope associated with the current composition location. 
+         - We commonly use it to launch coroutines in response to user interactions, such as starting an operation when 
          the user clicks a button and not automatically when the composable enters composition. 
-         It provides a composition-aware CoroutineScope that can be used to launch coroutines from callbacks such as button clicks.
+         - It provides a composition-aware CoroutineScope that can be used to launch coroutines from callbacks such as button clicks.
+         - The scope is attached to composible lifecycle, so when composible leaves composition the scope automatically cancelled 
+         resulting cancelling all coroutine tied to the scope.
       e.g.
          val scope = rememberCoroutineScope()
         Button(onClick = {
@@ -932,6 +934,7 @@ G) Side Effects:
 
         
    *  LaunchedEffect	                           Vs rememberCoroutineScope
+      ----------------------------------------- -- -----------------------------------------
       Starts coroutine when entering composition	Provides a scope to launch coroutines
       Automatically executes its block	            Does not launch anything automatically
       Restarts when keys change	                  No automatic key-based restart
@@ -939,53 +942,164 @@ G) Side Effects:
       Useful for state-driven effects	            Useful for event-driven actions
       
    3) DisposableEffect
-         Used for side effects that require cleanup when the composable leaves composition 
-         Executes setup logic when it enters composition and provides an onDispose callback for cleanup. 
-         Use it when a composable needs to register an external resource or listener 
+         - Used for side effects that require cleanup when the composable leaves composition 
+         - Executes setup logic when it enters composition and provides an onDispose callback for cleanup. 
+         - Use it when a composable needs to register an external resource or listener 
          and must clean it up when the effect leaves composition or its keys change.
          
          Useful for: lifecycle observers, broadcast receivers, event listeners, external subscriptions, 
          resource registration,sensors, or observers and cleanup.
-         Without cleanup, listeners or observers may remain registered longer than intended. 
+         - Without cleanup, listeners or observers may remain registered longer than intended. 
          This can cause memory leaks, duplicate callbacks, unnecessary background work, and unexpected behavior.
          e.g.
-            e.g.    
-                 DisposableEffect(lifecycleOwner) {
-                   val observer = LifecycleEventObserver { _, event -> ... }
-                   lifecycleOwner.lifecycle.addObserver(observer)
+            e.g. 
+            @Comsposable
+            fun MediaComposable(){
+                 val context = LocalContext.current
+                 DisposableEffect(Unit) {
+                   val mediaPlayer = MediaPlayer.create(context, R.raw.mysong)
+                   mediaPlayer.start()
              
                    onDispose {
-                     lifecycleOwner.lifecycle.removeObserver(observer) // Cleanup!
+                     mediaPlayer.stop() // Cleanup!
+                     mediaPlayer.release()
                    }
                  }      
-        
+             }
+             
    4) SideEffect
-         Executes its block after every successful composition or recomposition of the scope containing it. 
-         It is useful for publishing Compose state to objects that are not managed by Compose. 
-         It is not intended for suspend functions, and should not be used for expensive work or network requests.
+         - Executes its non-suspending block after every successful composition or recomposition of the scope containing it. 
+         - It is useful for publishing Compose state to objects that are not managed by Compose. 
+         - It is not intended for suspend functions, and should not be used for expensive work or network requests.
+         e.g.
+            @Comsposable
+            fun ProfileScreen(userId: String, analyticsManager: AnalyticsManager)
+            {
+                SideEffect{
+                   analyticsManager.setUserId(userId)
+                }  
+                Text("Profile Screen")
+             }
+
+             Here, whenever relevant composition/recomposition completed successfully only then it will call setUserId.
+             - So, it won't get trigger when during entire composible lifecycle or composable in executing, recomposing when state changes, 
+             skipping recomposition when input have not chaged, abandoning in-progress composition.
+             - Do not use it for one-time operation, because it can execute repeatedly.
          
-   State & Flow Bridge: rememberUpdatedState, produceState, snapshotFlow, derivedStateOf
+   State & Flow Bridge: rememberUpdatedState, produceState, derivedStateOf, snapshotFlow,
    
    5) rememberUpdatedState
-         Allows a long-running effect to access the latest value of a variable or callback without restarting the effect. 
-         It is not a side effect but a way to manage state.
+         - Allows a long-running effect to access the latest value of a variable or callback without restarting the effect or existing coroutine task. 
+         - It is not a side effect but a way to manage state.
+         - It's not a replacement for remember or rememberSaveable.
+           It's purpose is to keep long-lived effects synchronized with changing input.
+           e.g.
+           @Comsposable
+            fun App()
+            { 
+               var counter = remember { mutableStateOf(0) }
+               LaunchedEffect(Unit){
+                   delay(2000)
+                   counter.value = 10
+                }  
+                Counter(counter.value)
+             }
+
+            @Comsposable
+            fun Counter(value: Int)
+            { 
+               val state = rememberUpdatedState(value)
+               LaunchedEffect(Unit){
+                   delay(5000)
+                   counter.value = 10
+                   Log.d("CHECKING", state.value.toString())
+                }  
+                Text(value.toString)
+             }
+
+            Here, Counter receives 0 and start waiting but meanwhile value get updated with 10 so w/o rememberUpdatedState
+            it will cancel ongoing delay and restart it again. But with rememberUpdatedState it won't restart it again.
+            So after first delay finiished it will directly update the latest updated value i.e. 10.
    
    6) produceState
-         Creates Compose State whose value can be updated from a coroutine. 
-         It is useful for adapting asynchronous or external data sources into Compose State. 
-         If the produced value is equivalent to the existing value under the state’s equality policy, 
+         - Creates Compose State whose value can be updated from a coroutine. 
+         - It is useful for adapting asynchronous or external data sources into Compose State. 
+         - If the produced value is equivalent to the existing value under the state’s equality policy, 
          consumers do not need to recompose just because an assignment occurred.
-         Real-world usage: external callback APIs, asynchronous resource loading, legacy data sources, coroutine-based calculations. 
+         - We can upadate state from livedata or flow ( Instead of  manually creating a state object and launching a coroutine with 
+         LaunchedEffect to update it asynchronously, produceState combines both steps and is useful for observing LiveData or Flow updates)
+         - Real-world usage: external callback APIs, asynchronous resource loading, legacy data sources, coroutine-based calculations. 
          For ordinary screen data already exposed as StateFlow from a ViewModel, prefer collectAsStateWithLifecycle().
+         e.g.
+         @Comsposable
+         fun Counter(value: Int)
+         { 
+            val state = produceState(initialValue = 0)
+            for ( i in 1..10) {
+                  delay(1000)
+                  value += 1
+            }  
+            Text(
+               text = state.value.toString() // 0 -> 1 -> 2...10
+               )
+         }
    
-   7) snapshotFlow
-         Converts reads of Compose snapshot state into a Kotlin Flow. It observes snapshot state read inside its block. 
-         It does not automatically convert every ordinary Kotlin variable into an observable Flow. Its block should be read-only.
+   7) derivedStateOf
+         - If we have multiple states and want to combine it into single compose state
+         - It is useful when the source state changes more frequently than the UI needs to update.
+         - So Use it when the derived result changes less frequently than its inputs and avoiding 
+         unnecessary recomposition is valuable.
+         e.g.
+         @Comsposable
+         fun Derived()
+         { 
+            val tableOf = remember { mutableStateOf(5) }
+            val index = produceState ( initialValue = 1 ) {
+             repeat(9) {
+                delay(2000)
+                value += 1
+             }
+            }
+            val message = derivedStateOf {
+             "${tableOf.value} * ${index.value} = ${tableOf.value * index.value}"
+            }
+            Text(
+               text = message.value // 5*1=5 -> 5*2=10 ->....5*10=50
+               )
+         }
+         
+    8) snapshotFlow
+         - Converts reads of Compose snapshot state into a Kotlin Flow. 
+         It observes snapshot state read inside its block. 
+         - So this allows us to apply Flow operators like map, filter, distinctUntilChanged, debounce, collectLatest
+         - It does not automatically convert every ordinary Kotlin variable into an observable Flow. Its block should be read-only.
+         e.g. 
+           Log only when user scrols beyond item 5
+
+           LaunchedEffect(listState) {
+           
+              snapshotFlow {
+              listState.firstVisibleItemIndex
+              } . filter { it > 5 }
+                . collect { index ->
+                   Log.d( "Scroll", "Scrolled to item $index")
+                   }
+           }
+
+           Here, items 0 to 5 are ignored and item 6 and above are logged.
+           
+
+   * snapshotFlow                   vs    collectAsState() 
+     Compose State -> Kotlin Flow         Kotlin Flow -> Compose State
+     e.g. snapshotFlow { count }          e.g. val count by viewModel.count.collectAsState()
+      
    
+         
    * Effect Keys
       Effect keys determine when an effect should restart.
       
       Requirement	                                 Example
+      ------------------------------------------   -----------------------
       Run while composable remains in composition	LaunchedEffect(Unit)
       Restart when user changes	                  LaunchedEffect(userId)
       Restart when query changes	                  LaunchedEffect(query)
@@ -1014,6 +1128,7 @@ G) Side Effects:
       - snapshotFlow converts snapshot state reads into a Flow so changes can be processed using coroutine-based Flow operators.
    
       derivedStateOf	                     Vs snapshotFlow
+      ----------------------------------- -- ----------------------------------
       Produces Compose State	               Produces Kotlin Flow
       Useful for UI decisions	               Useful for asynchronous processing
       Consumed through state reads	         Consumed through Flow collection
